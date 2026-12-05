@@ -80,21 +80,21 @@
     }
 
     .pill-active {
-      background-color: var(--ink-main);
-      color: #FAF8F2;
-      border-color: var(--ink-main);
+      background-color: var(--ink-main) !important;
+      color: #FAF8F2 !important;
+      border-color: var(--ink-main) !important;
     }
 
     .lock-mode-active {
-      background-color: var(--lock-red-ink);
-      color: #FAF8F2;
-      border-color: var(--lock-red-ink);
+      background-color: var(--lock-red-ink) !important;
+      color: #FAF8F2 !important;
+      border-color: var(--lock-red-ink) !important;
     }
 
     .chip-active {
-      background-color: var(--accent-butter);
-      border-color: var(--ink-main);
-      color: var(--ink-main);
+      background-color: var(--accent-butter) !important;
+      border-color: var(--ink-main) !important;
+      color: var(--ink-main) !important;
     }
 
     @media print {
@@ -103,27 +103,34 @@
     }
   </style>
 </head>
-<body class="m-0 p-0 antialiased min-h-screen pb-24">
+<body class="m-0 p-0 antialiased min-h-screen pb-32">
 
   <!-- ========================================================= -->
-  <!-- 置頂極簡 Header（總進度條 ＋ 同步分享給阿棠）              -->
+  <!-- 置頂極簡 Header（手機雙列不截字，隨時看進度 ＋ 同步分享）   -->
   <!-- ========================================================= -->
-  <header class="sticky top-0 z-40 border-b border-[var(--line-soft)]" style="background: rgba(246, 242, 232, 0.95); backdrop-filter: blur(8px);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="text-[10px] tracking-[0.2em] text-[var(--accent-camel)] uppercase">All Smiling · 12/07 – 12/18</div>
-        <h1 class="font-editorial text-sm sm:text-base tracking-[0.1em] font-normal truncate">兜笑了官網・雙週積木排程板</h1>
+  <header class="sticky top-0 z-40 border-b border-[var(--line-soft)]" style="background: rgba(246, 242, 232, 0.96); backdrop-filter: blur(8px);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="min-w-0">
+          <div class="text-[10px] tracking-[0.2em] text-[var(--accent-camel)] uppercase">All Smiling · 12/07 – 12/18</div>
+          <h1 class="font-editorial text-sm sm:text-base tracking-[0.08em] font-normal">兜笑了官網・雙週積木排程板</h1>
+        </div>
+        <!-- 手機版進度徽章（不截字、隨時可見） -->
+        <div class="sm:hidden shrink-0 border border-[var(--line-soft)] bg-[var(--bg-surface)] px-2 py-1 text-right">
+          <div class="font-editorial text-xs leading-none"><span id="overallPctMobile">0%</span></div>
+          <div id="overallFracMobile" class="text-[9.5px] text-[var(--ink-muted)] mt-0.5">(0/0)</div>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0 no-print">
+      <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 no-print">
         <div class="hidden sm:block text-right">
           <div class="text-[10px] text-[var(--ink-muted)]">完成進度</div>
           <div class="font-editorial text-xs"><span id="overallPct">0%</span> <span id="overallFrac" class="font-sans text-[10px] text-[var(--ink-muted)]">(0/0)</span></div>
         </div>
-        <button type="button" onclick="copyShareUrl()" class="border border-[var(--ink-main)] bg-[var(--accent-butter)] text-[var(--ink-main)] px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:bg-[var(--ink-main)] hover:text-[#FAF8F2] transition cursor-pointer">
+        <button type="button" onclick="openShareModal()" class="flex-1 sm:flex-none border border-[var(--ink-main)] bg-[var(--accent-butter)] text-[var(--ink-main)] px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:bg-[var(--ink-main)] hover:text-[#FAF8F2] transition cursor-pointer text-center">
           分享最新排程
         </button>
-        <button type="button" onclick="copyStatusForLine()" class="border border-[var(--line-soft)] bg-[var(--bg-surface)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:border-[var(--ink-main)] transition cursor-pointer">
+        <button type="button" onclick="copyStatusForLine()" class="flex-1 sm:flex-none border border-[var(--line-soft)] bg-[var(--bg-surface)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:border-[var(--ink-main)] transition cursor-pointer text-center">
           傳 LINE 文字
         </button>
       </div>
@@ -138,7 +145,7 @@
     <!-- ========================================================= -->
     <!-- 第一區塊（HERO）：圖像式雙週積木週曆（12/07–12/18 平日）   -->
     <!-- ========================================================= -->
-    <section id="heroCalendar" class="border border-[var(--line-soft)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-5">
+    <section id="heroCalendar" class="scroll-mt-28 sm:scroll-mt-20 border border-[var(--line-soft)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-5">
 
       <!-- 操作模式工具列：圖像式二選一（排程積木 vs 標紅勿擾鎖定） -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 border-b border-[var(--line-soft)] pb-4">
@@ -182,7 +189,7 @@
           <button type="button" onclick="setLockWho('阿棠沒空')" id="lw-client" class="px-2.5 py-1 border border-[var(--lock-red-border)] bg-white text-[var(--lock-red-ink)] text-[11px] cursor-pointer">阿棠沒空</button>
           <button type="button" onclick="setLockWho('阿孟沒空')" id="lw-dev" class="px-2.5 py-1 border border-[var(--lock-red-border)] bg-[var(--lock-red-ink)] text-white text-[11px] cursor-pointer">阿孟沒空</button>
           <button type="button" onclick="setLockWho('雙方勿擾')" id="lw-both" class="px-2.5 py-1 border border-[var(--lock-red-border)] bg-white text-[var(--lock-red-ink)] text-[11px] cursor-pointer">雙方勿擾</button>
-          <input id="lockReasonInput" type="text" maxlength="10" placeholder="選填簡短標註（如 接送雙寶／出貨）" class="flex-1 min-w-[160px] bg-white border border-[var(--lock-red-border)]/60 px-2.5 py-1 text-[11px] text-[var(--ink-main)] outline-none" />
+          <input id="lockReasonInput" type="text" maxlength="24" placeholder="選填簡短標註（如 英文班 12:00-16:00／出貨）" class="flex-1 min-w-[160px] bg-white border border-[var(--lock-red-border)]/60 px-2.5 py-1 text-[11px] text-[var(--ink-main)] outline-none" />
         </div>
       </div>
 
@@ -216,7 +223,6 @@
       <!-- 輕巧提示列 -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--line-soft)] text-[11px] text-[var(--ink-muted)]">
         <span>點任一積木「拿起」，再點空白時段「放下」即可排程（電腦亦支援直接拖曳）；點積木圓圈直接打勾完成。</span>
-        <span class="sm:hidden">完成 <strong id="overallPctMobile" class="text-[var(--ink-main)]">0%</strong></span>
       </div>
     </section>
 
@@ -238,7 +244,7 @@
             <option value="dev">阿孟</option>
             <option value="both">雙方</option>
           </select>
-          <input id="newBlockTitle" type="text" maxlength="36" placeholder="新增待辦積木..." class="flex-1 sm:w-48 bg-[var(--bg-canvas)] border border-[var(--line-soft)] px-3 py-1.5 text-xs outline-none focus:border-[var(--accent-camel)]" />
+          <input id="newBlockTitle" type="text" maxlength="50" placeholder="新增待辦積木..." class="flex-1 sm:w-48 bg-[var(--bg-canvas)] border border-[var(--line-soft)] px-3 py-1.5 text-xs outline-none focus:border-[var(--accent-camel)]" />
           <button type="submit" class="border border-[var(--ink-main)] bg-[var(--ink-main)] text-[#FAF8F2] px-3 py-1.5 text-xs tracking-[0.08em] cursor-pointer shrink-0 hover:opacity-90">
             ＋ 新增
           </button>
@@ -290,23 +296,74 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- 手中拿著積木時的浮動導引列（專為手機點擊兩段放置設計）      -->
+  <!-- 手中拿著積木時的浮動導引列（搬移、編輯、放回待辦區、刪除）  -->
   <!-- ========================================================= -->
-  <div id="pickedBar" class="hidden fixed bottom-4 inset-x-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[540px] z-50 bg-[#2F261F] text-[#FAF8F2] px-4 py-3 shadow-lg border border-[#5A4D42] no-print">
-    <div class="flex items-center justify-between gap-3 text-xs">
+  <div id="pickedBar" class="hidden fixed bottom-3 inset-x-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[580px] z-50 bg-[#2F261F] text-[#FAF8F2] px-4 py-3 shadow-lg border border-[#5A4D42] no-print">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
       <div class="min-w-0 space-y-0.5">
-        <div class="text-[10px] tracking-[0.16em] text-[#F4DC7A] uppercase">Holding Block · 請點上方空白時段放入</div>
+        <div class="text-[10px] tracking-[0.14em] text-[#F4DC7A] uppercase">Holding Block · 請點上方空白時段放入</div>
         <div id="pickedTitle" class="truncate font-medium"></div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openEditPickedModal()" class="border border-[#8E7F70] px-2.5 py-1.5 text-[11px] text-[#EFEAD9] hover:bg-white/10 cursor-pointer">編輯</button>
         <button type="button" id="returnToTrayBtn" onclick="movePickedToTray()" class="hidden border border-[#8E7F70] px-2.5 py-1.5 text-[11px] text-[#EFEAD9] hover:bg-white/10 cursor-pointer">放回待辦區</button>
+        <button type="button" onclick="deletePickedBlock()" class="border border-[#B0635D] px-2.5 py-1.5 text-[11px] text-[#F7C7C3] hover:bg-[#99342D]/40 cursor-pointer">刪除</button>
         <button type="button" onclick="cancelPick()" class="border border-[#F4DC7A] bg-[#F4DC7A] text-[#2F261F] px-3 py-1.5 text-[11px] font-medium cursor-pointer">取消</button>
       </div>
     </div>
   </div>
 
-  <!-- 極簡 Toast -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#2F261F] text-[#FAF8F2] text-xs px-4 py-2 tracking-[0.06em] max-w-[90vw] text-center no-print"></div>
+  <!-- 編輯積木彈窗 -->
+  <div id="editBlockModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 no-print" onclick="if(event.target===this) closeEditBlockModal()">
+    <form onsubmit="saveEditedBlock(event)" class="max-w-sm w-full p-5 border border-[var(--line-soft)] space-y-4" style="background-color: var(--bg-canvas);">
+      <div class="flex items-center justify-between border-b border-[var(--line-soft)] pb-2.5">
+        <span class="font-editorial text-sm tracking-[0.1em]">編輯待辦積木</span>
+        <button type="button" onclick="closeEditBlockModal()" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer">關閉</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[11px] text-[var(--ink-muted)] mb-1">負責人</label>
+          <select id="editBlockOwner" class="w-full bg-[var(--bg-surface)] border border-[var(--line-soft)] px-3 py-2 outline-none">
+            <option value="client">阿棠</option>
+            <option value="dev">阿孟</option>
+            <option value="both">雙方</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-[var(--ink-muted)] mb-1">待辦內容（最多 50 字）</label>
+          <input id="editBlockTitle" type="text" maxlength="50" class="w-full bg-[var(--bg-surface)] border border-[var(--line-soft)] px-3 py-2 outline-none focus:border-[var(--accent-camel)]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1 text-xs">
+        <button type="button" onclick="closeEditBlockModal()" class="border border-[var(--line-soft)] px-3.5 py-1.5 text-[var(--ink-muted)] cursor-pointer">取消</button>
+        <button type="submit" class="bg-[#2F261F] text-[#FAF8F2] px-4 py-1.5 tracking-[0.1em] cursor-pointer">儲存修改</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 分享同步連結彈窗（相容手機 LINE 內建瀏覽器，剪貼簿受限時也可直接長按複製） -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 no-print" onclick="if(event.target===this) closeShareModal()">
+    <div class="max-w-md w-full p-5 border border-[var(--line-soft)] space-y-4" style="background-color: var(--bg-canvas);">
+      <div class="flex items-center justify-between border-b border-[var(--line-soft)] pb-2.5">
+        <div>
+          <div class="text-[10px] tracking-[0.18em] text-[var(--accent-camel)] uppercase">Sync Link</div>
+          <div class="font-editorial text-sm tracking-[0.1em]">分享最新排程與紅鎖給對方</div>
+        </div>
+        <button type="button" onclick="closeShareModal()" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer">關閉</button>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)] leading-relaxed">
+        此連結包含目前所有的積木位置、完成勾選與紅色勿擾時段。貼給對方點開即可同步看到最新狀態（不含任何私密個資）。
+      </p>
+      <textarea id="shareUrlBox" rows="3" readonly onclick="this.select()" class="w-full bg-[var(--bg-surface)] border border-[var(--line-soft)] p-2.5 text-[11px] text-[var(--ink-main)] outline-none break-all"></textarea>
+      <div class="flex items-center justify-end gap-2 text-xs">
+        <button type="button" onclick="copyShareUrlFromModal()" class="bg-[#2F261F] text-[#FAF8F2] px-4 py-2 tracking-[0.1em] cursor-pointer">一鍵複製同步連結</button>
+        <button type="button" onclick="closeShareModal()" class="border border-[var(--line-soft)] px-3.5 py-2 text-[var(--ink-muted)] cursor-pointer">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 極簡 Toast（確保永遠位於置頂 Header 下方不遮擋按鈕） -->
+  <div id="toast" class="hidden fixed top-[104px] sm:top-[76px] left-1/2 -translate-x-1/2 z-50 bg-[#2F261F] text-[#FAF8F2] text-xs px-4 py-2 tracking-[0.06em] max-w-[92vw] text-center shadow-md no-print"></div>
 
   <script>
     const STORAGE_KEY = 'all_smiling_puzzle_board_v3';
@@ -680,8 +737,48 @@
       input.value = '';
       saveApp();
       trayFilter = 'unscheduled';
-      setTrayFilter('unscheduled');
+      ['unscheduled', 'all', 'client', 'dev', 'both', 'done'].forEach(k => {
+        const el = document.getElementById('tf-' + k);
+        if (el) el.classList.toggle('chip-active', k === 'unscheduled');
+      });
+      renderAll();
       showToast('已新增積木，點一下即可拿起放到上方週曆');
+    }
+
+    function openEditPickedModal() {
+      if (!pickedBlockId) return;
+      const b = app.blocks.find(x => x.id === pickedBlockId);
+      if (!b) return;
+      document.getElementById('editBlockOwner').value = b.owner;
+      document.getElementById('editBlockTitle').value = b.title;
+      document.getElementById('editBlockModal').classList.remove('hidden');
+      document.getElementById('editBlockTitle').focus();
+    }
+
+    function closeEditBlockModal() {
+      document.getElementById('editBlockModal').classList.add('hidden');
+    }
+
+    function saveEditedBlock(e) {
+      e.preventDefault();
+      if (!pickedBlockId) return;
+      const b = app.blocks.find(x => x.id === pickedBlockId);
+      const nextTitle = document.getElementById('editBlockTitle').value.trim();
+      if (!nextTitle) { showToast('內容不能空白'); return; }
+      if (b) {
+        b.owner = document.getElementById('editBlockOwner').value;
+        b.title = nextTitle;
+        saveApp();
+        document.getElementById('pickedTitle').textContent = `[${OWNER_STYLE[b.owner].label}] ${b.title}`;
+        closeEditBlockModal();
+        renderAll();
+        showToast('已儲存積木修改');
+      }
+    }
+
+    function deletePickedBlock() {
+      if (!pickedBlockId) return;
+      deleteCustomBlock(pickedBlockId);
     }
 
     function deleteCustomBlock(blockId, e) {
@@ -691,6 +788,7 @@
       if (pickedBlockId === blockId) cancelPick(true);
       saveApp();
       renderAll();
+      showToast('已刪除該塊積木');
     }
 
     function formatSlotLabel(slotKey) {
@@ -947,6 +1045,7 @@
       document.getElementById('overallPct').textContent = pct + '%';
       document.getElementById('overallPctMobile').textContent = pct + '%';
       document.getElementById('overallFrac').textContent = `(${done}/${total})`;
+      document.getElementById('overallFracMobile').textContent = `(${done}/${total})`;
       document.getElementById('overallBar').style.width = pct + '%';
     }
 
@@ -968,15 +1067,32 @@
       }
     }
 
-    // 產生含目前排程與紅色勿擾的分享連結（免後端資料庫也能雙方互傳最新積木盤！）
-    function copyShareUrl() {
+    function buildShareUrl() {
+      const encoded = btoa(encodeURIComponent(JSON.stringify(app)));
+      const base = window.location.href.split('#')[0];
+      return `${base}#b=${encoded}`;
+    }
+
+    // 開啟分享同步彈窗並同步自動複製（就算手機 LINE 瀏覽器阻擋剪貼簿也能直接長按全選複製）
+    function openShareModal() {
       try {
-        const encoded = btoa(encodeURIComponent(JSON.stringify(app)));
-        const base = window.location.href.split('#')[0];
-        copyText(`${base}#b=${encoded}`, '已複製「含最新排程與勿擾時段」的連結，貼到 LINE 對方打開立刻同步！');
+        const url = buildShareUrl();
+        document.getElementById('shareUrlBox').value = url;
+        document.getElementById('shareModal').classList.remove('hidden');
+        copyText(url, '已複製同步連結！貼到 LINE 對方打開即同步最新排程');
       } catch {
         showToast('產生連結失敗，請改用「傳 LINE 文字」');
       }
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    function copyShareUrlFromModal() {
+      const box = document.getElementById('shareUrlBox');
+      box.select();
+      copyText(box.value, '已複製同步連結，可直接貼上 LINE！');
     }
 
     function copyStatusForLine() {
