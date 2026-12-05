@@ -553,6 +553,18 @@
       try { return localStorage.getItem(PIN_STORAGE_KEY) || ''; } catch { return ''; }
     }
 
+    function formatSyncTime(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim();
+      if (/^\d{2}\/\d{2}\s+\d{2}:\d{2}/.test(s)) return s.slice(0, 11);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      return s;
+    }
+
     function setSyncUI(type, text) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncStatusText');
@@ -654,7 +666,7 @@
         const data = await res.json();
         if (data && data.ok) {
           pendingCloudPush = false;
-          lastSyncedAt = data.updatedAt || '';
+          lastSyncedAt = formatSyncTime(data.updatedAt);
           setSyncUI('ok', `雲端已同步（${lastSyncedAt}）`);
           if (showSuccessToast) showToast('已驗證密碼並同步至雲端試算表！');
         } else if (data && data.error === 'INVALID_PIN') {
@@ -685,10 +697,10 @@
           } else if (data.state && Array.isArray(data.state.blocks)) {
             app = data.state;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); } catch {}
-            lastSyncedAt = data.updatedAt || '';
+            lastSyncedAt = formatSyncTime(data.updatedAt);
             pendingCloudPush = false;
             renderAll();
-            setSyncUI('ok', `雲端已同步（最新更新 ${lastSyncedAt}）`);
+            setSyncUI('ok', `雲端已同步（${lastSyncedAt}）`);
             if (manual) showToast('已抓回雲端最新排程與紅鎖！');
           }
         } else {
