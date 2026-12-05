@@ -122,15 +122,18 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 no-print">
-        <div class="hidden sm:block text-right">
+      <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 shrink-0 no-print">
+        <div class="hidden sm:block text-right mr-1">
           <div class="text-[10px] text-[var(--ink-muted)]">完成進度</div>
           <div class="font-editorial text-xs"><span id="overallPct">0%</span> <span id="overallFrac" class="font-sans text-[10px] text-[var(--ink-muted)]">(0/0)</span></div>
         </div>
-        <button type="button" onclick="openShareModal()" class="flex-1 sm:flex-none border border-[var(--ink-main)] bg-[var(--accent-butter)] text-[var(--ink-main)] px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:bg-[var(--ink-main)] hover:text-[#FAF8F2] transition cursor-pointer text-center">
-          分享最新排程
+        <button type="button" id="pinStatusBtn" onclick="openPinModal()" class="flex-1 sm:flex-none border border-[var(--ink-main)] bg-[var(--accent-butter)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.06em] hover:bg-[var(--ink-main)] hover:text-[#FAF8F2] transition cursor-pointer text-center">
+          解鎖編輯
         </button>
-        <button type="button" onclick="copyStatusForLine()" class="flex-1 sm:flex-none border border-[var(--line-soft)] bg-[var(--bg-surface)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:border-[var(--ink-main)] transition cursor-pointer text-center">
+        <button type="button" onclick="manualSync()" class="flex-1 sm:flex-none border border-[var(--line-soft)] bg-[var(--bg-surface)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.06em] hover:border-[var(--ink-main)] transition cursor-pointer text-center">
+          立即同步
+        </button>
+        <button type="button" onclick="copyStatusForLine()" class="flex-1 sm:flex-none border border-[var(--line-soft)] bg-[var(--bg-surface)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.06em] hover:border-[var(--ink-main)] transition cursor-pointer text-center">
           傳 LINE 文字
         </button>
       </div>
@@ -140,7 +143,19 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-8">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8">
+
+    <!-- 雲端同步狀態條（Google Sheets 即時互通） -->
+    <div class="border border-[var(--line-soft)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-[#C7A14A] shrink-0"></span>
+        <span id="syncStatusText" class="text-[var(--ink-main)] truncate">正在連線雲端試算表...</span>
+      </div>
+      <div class="flex items-center gap-3 text-[var(--ink-muted)] shrink-0 no-print">
+        <button type="button" onclick="copyCleanBoardUrl()" class="border-b border-[var(--line-soft)] hover:text-[var(--ink-main)] cursor-pointer">複製看板網址</button>
+        <button type="button" onclick="openPinModal()" class="border-b border-[var(--line-soft)] hover:text-[var(--ink-main)] cursor-pointer">密碼設定</button>
+      </div>
+    </div>
 
     <!-- ========================================================= -->
     <!-- 第一區塊（HERO）：圖像式雙週積木週曆（12/07–12/18 平日）   -->
@@ -341,25 +356,31 @@
     </form>
   </div>
 
-  <!-- 分享同步連結彈窗（相容手機 LINE 內建瀏覽器，剪貼簿受限時也可直接長按複製） -->
-  <div id="shareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 no-print" onclick="if(event.target===this) closeShareModal()">
-    <div class="max-w-md w-full p-5 border border-[var(--line-soft)] space-y-4" style="background-color: var(--bg-canvas);">
+  <!-- 雙人編輯通關碼（PIN）彈窗：密碼只存於各自手機瀏覽器，絕不寫入公開網頁程式碼 -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 no-print" onclick="if(event.target===this) closePinModal()">
+    <form onsubmit="submitPinForm(event)" class="max-w-sm w-full p-5 border border-[var(--line-soft)] space-y-4" style="background-color: var(--bg-canvas);">
       <div class="flex items-center justify-between border-b border-[var(--line-soft)] pb-2.5">
         <div>
-          <div class="text-[10px] tracking-[0.18em] text-[var(--accent-camel)] uppercase">Sync Link</div>
-          <div class="font-editorial text-sm tracking-[0.1em]">分享最新排程與紅鎖給對方</div>
+          <div class="text-[10px] tracking-[0.18em] text-[var(--accent-camel)] uppercase">Cloud Sync Auth</div>
+          <div class="font-editorial text-sm tracking-[0.1em]">雙人編輯通關碼（阿孟 × 阿棠）</div>
         </div>
-        <button type="button" onclick="closeShareModal()" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer">關閉</button>
+        <button type="button" onclick="closePinModal()" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer">關閉</button>
       </div>
       <p class="text-xs text-[var(--ink-muted)] leading-relaxed">
-        此連結包含目前所有的積木位置、完成勾選與紅色勿擾時段。貼給對方點開即可同步看到最新狀態（不含任何私密個資）。
+        輸入約定的編輯密碼後，每次搬移積木、標記紅鎖或打勾都會自動同步到共用 Google 試算表（此裝置只需輸入一次）。
       </p>
-      <textarea id="shareUrlBox" rows="3" readonly onclick="this.select()" class="w-full bg-[var(--bg-surface)] border border-[var(--line-soft)] p-2.5 text-[11px] text-[var(--ink-main)] outline-none break-all"></textarea>
-      <div class="flex items-center justify-end gap-2 text-xs">
-        <button type="button" onclick="copyShareUrlFromModal()" class="bg-[#2F261F] text-[#FAF8F2] px-4 py-2 tracking-[0.1em] cursor-pointer">一鍵複製同步連結</button>
-        <button type="button" onclick="closeShareModal()" class="border border-[var(--line-soft)] px-3.5 py-2 text-[var(--ink-muted)] cursor-pointer">完成</button>
+      <div class="space-y-2 text-xs">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="請輸入編輯密碼（PIN）" class="w-full bg-[var(--bg-surface)] border border-[var(--line-soft)] px-3 py-2.5 text-center tracking-[0.25em] outline-none focus:border-[var(--accent-camel)]" />
+        <div id="pinErrorMsg" class="hidden text-[11px] text-[#99342D]"></div>
       </div>
-    </div>
+      <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+        <button type="button" id="clearPinBtn" onclick="clearSavedPin()" class="hidden text-[11px] text-[var(--ink-muted)] hover:text-[#99342D] border-b border-transparent hover:border-[#99342D] cursor-pointer">清除此裝置密碼</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closePinModal()" class="border border-[var(--line-soft)] px-3.5 py-2 text-[var(--ink-muted)] cursor-pointer">稍後</button>
+          <button type="submit" class="bg-[#2F261F] text-[#FAF8F2] px-4 py-2 tracking-[0.1em] cursor-pointer">確認並同步</button>
+        </div>
+      </div>
+    </form>
   </div>
 
   <!-- 極簡 Toast（確保永遠位於置頂 Header 下方不遮擋按鈕） -->
@@ -367,6 +388,8 @@
 
   <script>
     const STORAGE_KEY = 'all_smiling_puzzle_board_v3';
+    const PIN_STORAGE_KEY = 'all_smiling_board_pin_v1';
+    const SYNC_API_URL = 'https://script.google.com/macros/s/AKfycbxxcpO28DR9xEKenPKFadoiyu0meyxn-vQAVwXJw9XO785iVl8EcfWcJ5Ys06Agf0hYWw/exec';
 
     // 平日兩週：2026/12/07（一）– 12/11（五）＆ 12/14（一）– 12/18（五）
     const WEEKS = [
@@ -521,8 +544,167 @@
     let trayFilter = 'unscheduled';
     let refTab = 'accounts';
 
+    let pendingCloudPush = false;
+    let isPushing = false;
+    let pushDebounceTimer = null;
+    let lastSyncedAt = '';
+
+    function getSavedPin() {
+      try { return localStorage.getItem(PIN_STORAGE_KEY) || ''; } catch { return ''; }
+    }
+
+    function setSyncUI(type, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      if (!dot || !label) return;
+      const colors = {
+        ok: '#4B6A49',
+        loading: '#6C8E9B',
+        warn: '#C7A14A',
+        error: '#C85A52',
+      };
+      dot.style.backgroundColor = colors[type] || '#9F8260';
+      label.textContent = text;
+    }
+
+    function updatePinButtonUI() {
+      const btn = document.getElementById('pinStatusBtn');
+      const clearBtn = document.getElementById('clearPinBtn');
+      const hasPin = !!getSavedPin();
+      if (btn) {
+        btn.textContent = hasPin ? '已解鎖同步' : '解鎖編輯';
+        btn.className = hasPin
+          ? 'flex-1 sm:flex-none border border-[#87A884] bg-[#E7EFE3] text-[#3B5939] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.06em] hover:border-[var(--ink-main)] transition cursor-pointer text-center'
+          : 'flex-1 sm:flex-none border border-[var(--ink-main)] bg-[var(--accent-butter)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.06em] hover:bg-[var(--ink-main)] hover:text-[#FAF8F2] transition cursor-pointer text-center';
+      }
+      if (clearBtn) clearBtn.classList.toggle('hidden', !hasPin);
+    }
+
+    function openPinModal(errMsg = '') {
+      const input = document.getElementById('pinInput');
+      const errEl = document.getElementById('pinErrorMsg');
+      input.value = getSavedPin();
+      if (errMsg) {
+        errEl.textContent = errMsg;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+      updatePinButtonUI();
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function submitPinForm(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) {
+        const errEl = document.getElementById('pinErrorMsg');
+        errEl.textContent = '請輸入編輯密碼';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try { localStorage.setItem(PIN_STORAGE_KEY, pin); } catch {}
+      updatePinButtonUI();
+      closePinModal();
+      // 立即測試並將目前畫面同步上雲端（包含首次建立預設盤面或待存異動）
+      pushCloudState(true);
+    }
+
+    function clearSavedPin() {
+      try { localStorage.removeItem(PIN_STORAGE_KEY); } catch {}
+      updatePinButtonUI();
+      closePinModal();
+      setSyncUI('warn', '已清除此裝置密碼（目前為唯讀模式）');
+      showToast('已清除此裝置儲存的編輯密碼');
+    }
+
     function saveApp() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); } catch {}
+      pendingCloudPush = true;
+      if (!getSavedPin()) {
+        setSyncUI('warn', '已暫存本機・請輸入編輯密碼同步至雲端');
+        openPinModal();
+        return;
+      }
+      clearTimeout(pushDebounceTimer);
+      setSyncUI('loading', '正在儲存至雲端試算表...');
+      pushDebounceTimer = setTimeout(() => pushCloudState(false), 380);
+    }
+
+    async function pushCloudState(showSuccessToast = false) {
+      const pin = getSavedPin();
+      if (!pin) {
+        openPinModal();
+        return;
+      }
+      if (isPushing) return;
+      isPushing = true;
+      setSyncUI('loading', '正在儲存至雲端試算表...');
+      try {
+        const res = await fetch(SYNC_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ pin, state: app }),
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          pendingCloudPush = false;
+          lastSyncedAt = data.updatedAt || '';
+          setSyncUI('ok', `雲端已同步（${lastSyncedAt}）`);
+          if (showSuccessToast) showToast('已驗證密碼並同步至雲端試算表！');
+        } else if (data && data.error === 'INVALID_PIN') {
+          try { localStorage.removeItem(PIN_STORAGE_KEY); } catch {}
+          updatePinButtonUI();
+          setSyncUI('error', '編輯密碼不正確，尚未寫入雲端');
+          openPinModal('編輯密碼不正確，請重新輸入阿孟與阿棠約定的密碼');
+        } else {
+          setSyncUI('error', '雲端寫入失敗（已暫存本機，點「立即同步」重試）');
+        }
+      } catch {
+        setSyncUI('warn', '網路暫時無法寫入雲端（已暫存本機，點「立即同步」重試）');
+      } finally {
+        isPushing = false;
+      }
+    }
+
+    async function pullCloudState(manual = false) {
+      if (isPushing) return;
+      setSyncUI('loading', '正在從雲端讀取最新排程...');
+      try {
+        const res = await fetch(`${SYNC_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.empty) {
+            setSyncUI('ok', '雲端試算表已連線（點「解鎖編輯」即可寫入初版排程）');
+            if (manual) showToast('雲端已連線，目前為初始排程');
+          } else if (data.state && Array.isArray(data.state.blocks)) {
+            app = data.state;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); } catch {}
+            lastSyncedAt = data.updatedAt || '';
+            pendingCloudPush = false;
+            renderAll();
+            setSyncUI('ok', `雲端已同步（最新更新 ${lastSyncedAt}）`);
+            if (manual) showToast('已抓回雲端最新排程與紅鎖！');
+          }
+        } else {
+          setSyncUI('warn', '雲端讀取異常，先顯示本機排程');
+        }
+      } catch {
+        setSyncUI('warn', '離線模式：先顯示本機排程');
+      }
+    }
+
+    function manualSync() {
+      if (pendingCloudPush && getSavedPin()) {
+        pushCloudState(true);
+      } else {
+        pullCloudState(true);
+      }
     }
 
     function showToast(msg) {
@@ -1067,32 +1249,9 @@
       }
     }
 
-    function buildShareUrl() {
-      const encoded = btoa(encodeURIComponent(JSON.stringify(app)));
-      const base = window.location.href.split('#')[0];
-      return `${base}#b=${encoded}`;
-    }
-
-    // 開啟分享同步彈窗並同步自動複製（就算手機 LINE 瀏覽器阻擋剪貼簿也能直接長按全選複製）
-    function openShareModal() {
-      try {
-        const url = buildShareUrl();
-        document.getElementById('shareUrlBox').value = url;
-        document.getElementById('shareModal').classList.remove('hidden');
-        copyText(url, '已複製同步連結！貼到 LINE 對方打開即同步最新排程');
-      } catch {
-        showToast('產生連結失敗，請改用「傳 LINE 文字」');
-      }
-    }
-
-    function closeShareModal() {
-      document.getElementById('shareModal').classList.add('hidden');
-    }
-
-    function copyShareUrlFromModal() {
-      const box = document.getElementById('shareUrlBox');
-      box.select();
-      copyText(box.value, '已複製同步連結，可直接貼上 LINE！');
+    function copyCleanBoardUrl() {
+      const cleanUrl = window.location.href.split('#')[0].split('?')[0];
+      copyText(cleanUrl, '已複製看板固定網址，傳給阿棠就能同步打開！');
     }
 
     function copyStatusForLine() {
@@ -1135,7 +1294,15 @@
       window._resizeTimer = setTimeout(renderCalendar, 120);
     });
 
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !pendingCloudPush && !isPushing) {
+        pullCloudState(false);
+      }
+    });
+
+    updatePinButtonUI();
     renderAll();
+    pullCloudState(false);
   </script>
 </body>
 </html>
