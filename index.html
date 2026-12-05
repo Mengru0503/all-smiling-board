@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>兜笑了 All Smiling — 雙週積木排程協作板（12/07–12/18）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 兜笑了路線 C 日系紙感視覺：圖像優先、拼圖積木手感、零 Emoji、可直接架在 GitHub Pages */
+    :root {
+      --bg-canvas: #F6F2E8;
+      --bg-band: #EFEAD9;
+      --bg-surface: #FAF8F2;
+      --ink-main: #2F261F;
+      --ink-muted: #7B7065;
+      --line-soft: #DCD4C0;
+      --accent-camel: #9F8260;
+      --accent-butter: #F4DC7A;
+      --lock-red-bg: #F9E5E3;
+      --lock-red-border: #C85A52;
+      --lock-red-ink: #99342D;
+      --done-bg: #E7EFE3;
+      --done-ink: #3B5939;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      letter-spacing: 0.03em;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-editorial {
+      font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif TC", "Songti TC", Georgia, serif;
+    }
+
+    /* 積木方塊手感 */
+    .block-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      user-select: none;
+    }
+    .block-card:active { transform: scale(0.985); }
+
+    /* 手中正拿取的積木高亮 */
+    .block-picked {
+      outline: 2px solid var(--ink-main);
+      outline-offset: 2px;
+      box-shadow: 0 6px 18px rgba(47, 38, 31, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* 準備放入積木時的空槽微光提示 */
+    .slot-ready {
+      border: 1.5px dashed var(--accent-camel) !important;
+      background-color: #FCF7E3 !important;
+      cursor: pointer;
+    }
+    .slot-ready:hover {
+      border-color: var(--ink-main) !important;
+      background-color: #FBF1C8 !important;
+    }
+
+    /* 鎖定勿擾模式下的可點紅槽提示 */
+    .slot-lock-mode {
+      border: 1.5px dashed var(--lock-red-border) !important;
+      cursor: pointer;
+    }
+    .slot-lock-mode:hover {
+      background-color: var(--lock-red-bg) !important;
+    }
+
+    /* 紅色勿擾鎖定積木 */
+    .slot-locked {
+      background-color: var(--lock-red-bg);
+      border: 1px solid var(--lock-red-border);
+      color: var(--lock-red-ink);
+    }
+
+    .pill-active {
+      background-color: var(--ink-main);
+      color: #FAF8F2;
+      border-color: var(--ink-main);
+    }
+
+    .lock-mode-active {
+      background-color: var(--lock-red-ink);
+      color: #FAF8F2;
+      border-color: var(--lock-red-ink);
+    }
+
+    .chip-active {
+      background-color: var(--accent-butter);
+      border-color: var(--ink-main);
+      color: var(--ink-main);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased min-h-screen pb-24">
+
+  <!-- ========================================================= -->
+  <!-- 置頂極簡 Header（總進度條 ＋ 同步分享給阿棠）              -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 border-b border-[var(--line-soft)]" style="background: rgba(246, 242, 232, 0.95); backdrop-filter: blur(8px);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[10px] tracking-[0.2em] text-[var(--accent-camel)] uppercase">All Smiling · 12/07 – 12/18</div>
+        <h1 class="font-editorial text-sm sm:text-base tracking-[0.1em] font-normal truncate">兜笑了官網・雙週積木排程板</h1>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 no-print">
+        <div class="hidden sm:block text-right">
+          <div class="text-[10px] text-[var(--ink-muted)]">完成進度</div>
+          <div class="font-editorial text-xs"><span id="overallPct">0%</span> <span id="overallFrac" class="font-sans text-[10px] text-[var(--ink-muted)]">(0/0)</span></div>
+        </div>
+        <button type="button" onclick="copyShareUrl()" class="border border-[var(--ink-main)] bg-[var(--accent-butter)] text-[var(--ink-main)] px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:bg-[var(--ink-main)] hover:text-[#FAF8F2] transition cursor-pointer">
+          分享最新排程
+        </button>
+        <button type="button" onclick="copyStatusForLine()" class="border border-[var(--line-soft)] bg-[var(--bg-surface)] text-[var(--ink-main)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs tracking-[0.08em] hover:border-[var(--ink-main)] transition cursor-pointer">
+          傳 LINE 文字
+        </button>
+      </div>
+    </div>
+    <div class="h-1 w-full bg-[var(--line-soft)]">
+      <div id="overallBar" class="h-full bg-[var(--ink-main)] transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-8">
+
+    <!-- ========================================================= -->
+    <!-- 第一區塊（HERO）：圖像式雙週積木週曆（12/07–12/18 平日）   -->
+    <!-- ========================================================= -->
+    <section id="heroCalendar" class="border border-[var(--line-soft)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-5">
+
+      <!-- 操作模式工具列：圖像式二選一（排程積木 vs 標紅勿擾鎖定） -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 border-b border-[var(--line-soft)] pb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 模式 1：搬移積木 -->
+          <button type="button" id="modeMoveBtn" onclick="setBoardMode('move')" class="inline-flex items-center gap-2 px-3.5 py-2 border border-[var(--line-soft)] text-xs tracking-[0.08em] cursor-pointer transition pill-active">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/>
+              <rect x="4" y="13" width="7" height="7" rx="1"/><path stroke-linecap="round" d="M16.5 13.5v6M13.5 16.5h6"/>
+            </svg>
+            <span>搬移／放入積木</span>
+          </button>
+
+          <!-- 模式 2：標記紅色勿擾鎖定 -->
+          <button type="button" id="modeLockBtn" onclick="setBoardMode('lock')" class="inline-flex items-center gap-2 px-3.5 py-2 border border-[var(--lock-red-border)] bg-[var(--lock-red-bg)] text-[var(--lock-red-ink)] text-xs tracking-[0.08em] cursor-pointer transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+              <rect x="5" y="11" width="14" height="9" rx="1.5"/><path stroke-linecap="round" d="M8 11V8a4 4 0 018 0v3"/>
+            </svg>
+            <span>標記沒空（紅鎖勿擾）</span>
+          </button>
+        </div>
+
+        <!-- 色彩圖例（一眼看懂，減少文字閱讀） -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[var(--ink-muted)]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 inline-block border border-[#C85A52] bg-[#F9E5E3]"></span>沒空勿擾</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 inline-block border border-[#DFC766] bg-[#FBF3D2]"></span>阿棠</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 inline-block border border-[#849FA8] bg-[#E5EFF2]"></span>阿孟</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 inline-block border border-[#B9A489] bg-[#F4EFE4]"></span>雙方</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 inline-block border border-[#87A884] bg-[#E7EFE3]"></span>已完成</span>
+        </div>
+      </div>
+
+      <!-- 當切換為「標記沒空（紅鎖勿擾）」時出現的快速選擇列 -->
+      <div id="lockToolbar" class="hidden border border-[var(--lock-red-border)] bg-[var(--lock-red-bg)]/70 px-4 py-3 text-xs space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[var(--lock-red-ink)] font-medium">紅鎖模式開啟中：點擊下方任一時段即可「鎖定沒空」或「解除鎖定」</span>
+          <button type="button" onclick="setBoardMode('move')" class="text-[11px] text-[var(--lock-red-ink)] border-b border-[var(--lock-red-ink)] cursor-pointer">完成鎖定，切回排程</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] text-[var(--lock-red-ink)]">誰沒空：</span>
+          <button type="button" onclick="setLockWho('阿棠沒空')" id="lw-client" class="px-2.5 py-1 border border-[var(--lock-red-border)] bg-white text-[var(--lock-red-ink)] text-[11px] cursor-pointer">阿棠沒空</button>
+          <button type="button" onclick="setLockWho('阿孟沒空')" id="lw-dev" class="px-2.5 py-1 border border-[var(--lock-red-border)] bg-[var(--lock-red-ink)] text-white text-[11px] cursor-pointer">阿孟沒空</button>
+          <button type="button" onclick="setLockWho('雙方勿擾')" id="lw-both" class="px-2.5 py-1 border border-[var(--lock-red-border)] bg-white text-[var(--lock-red-ink)] text-[11px] cursor-pointer">雙方勿擾</button>
+          <input id="lockReasonInput" type="text" maxlength="10" placeholder="選填簡短標註（如 接送雙寶／出貨）" class="flex-1 min-w-[160px] bg-white border border-[var(--lock-red-border)]/60 px-2.5 py-1 text-[11px] text-[var(--ink-main)] outline-none" />
+        </div>
+      </div>
+
+      <!-- 週次切換 ＋ 手機檢視切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex border border-[var(--line-soft)] bg-[var(--bg-canvas)] p-0.5 text-xs">
+          <button type="button" id="w1Btn" onclick="setActiveWeek(1)" class="px-3.5 py-1.5 cursor-pointer transition pill-active">第 1 週 · 12/07–12/11</button>
+          <button type="button" id="w2Btn" onclick="setActiveWeek(2)" class="px-3.5 py-1.5 text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer transition">第 2 週 · 12/14–12/18</button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
+          <!-- 手機專屬：單日大格 / 整週縱覽切換 -->
+          <div class="inline-flex md:hidden border border-[var(--line-soft)] bg-[var(--bg-canvas)] p-0.5">
+            <button type="button" id="mViewDayBtn" onclick="setMobileCalView('day')" class="px-2.5 py-1 cursor-pointer pill-active">單日大格</button>
+            <button type="button" id="mViewAllBtn" onclick="setMobileCalView('all')" class="px-2.5 py-1 cursor-pointer">5日一覽</button>
+          </div>
+          <!-- 桌機專屬：單週 / 兩週同看 -->
+          <div class="hidden md:inline-flex border border-[var(--line-soft)] bg-[var(--bg-canvas)] p-0.5">
+            <button type="button" id="dViewSingleBtn" onclick="setDesktopCalView('single')" class="px-2.5 py-1 cursor-pointer pill-active">看單週</button>
+            <button type="button" id="dViewBothBtn" onclick="setDesktopCalView('both')" class="px-2.5 py-1 cursor-pointer">兩週同屏</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手機版：5 天彩色迷你狀態總覽條（紅點＝沒空、黃/駝點＝有排程、空心＝有空） -->
+      <div id="mobileDayStrip" class="grid grid-cols-5 gap-1.5 md:hidden"></div>
+
+      <!-- 主週曆格線容器（桌機 5 欄積木盤 ／ 手機依模式呈現大格或 5 日） -->
+      <div id="calendarBoard" class="space-y-6"></div>
+
+      <!-- 輕巧提示列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--line-soft)] text-[11px] text-[var(--ink-muted)]">
+        <span>點任一積木「拿起」，再點空白時段「放下」即可排程（電腦亦支援直接拖曳）；點積木圓圈直接打勾完成。</span>
+        <span class="sm:hidden">完成 <strong id="overallPctMobile" class="text-[var(--ink-main)]">0%</strong></span>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第二區塊：待辦事項積木池（對照上方空檔 → 點擊拿起放進去）   -->
+    <!-- ========================================================= -->
+    <section id="todoTray" class="border border-[var(--line-soft)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--line-soft)] pb-4">
+        <div>
+          <div class="text-[10px] tracking-[0.2em] text-[var(--accent-camel)] uppercase">Task Blocks · Puzzle Tray</div>
+          <h2 class="font-editorial text-base sm:text-lg tracking-[0.1em] font-normal mt-0.5">待辦事項積木區</h2>
+          <p class="text-[11px] text-[var(--ink-muted)] mt-0.5">看完上方有空時段後，點下面任一積木「拿起」，再點上方空檔即可放進週曆。</p>
+        </div>
+
+        <!-- 快速新增一塊積木 -->
+        <form onsubmit="addNewBlock(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 no-print">
+          <select id="newBlockOwner" class="bg-[var(--bg-canvas)] border border-[var(--line-soft)] px-2.5 py-1.5 text-xs outline-none">
+            <option value="client">阿棠</option>
+            <option value="dev">阿孟</option>
+            <option value="both">雙方</option>
+          </select>
+          <input id="newBlockTitle" type="text" maxlength="36" placeholder="新增待辦積木..." class="flex-1 sm:w-48 bg-[var(--bg-canvas)] border border-[var(--line-soft)] px-3 py-1.5 text-xs outline-none focus:border-[var(--accent-camel)]" />
+          <button type="submit" class="border border-[var(--ink-main)] bg-[var(--ink-main)] text-[#FAF8F2] px-3 py-1.5 text-xs tracking-[0.08em] cursor-pointer shrink-0 hover:opacity-90">
+            ＋ 新增
+          </button>
+        </form>
+      </div>
+
+      <!-- 積木池篩選器 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setTrayFilter('unscheduled')" id="tf-unscheduled" class="px-3 py-1 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer chip-active">尚未排入週曆</button>
+          <button type="button" onclick="setTrayFilter('all')" id="tf-all" class="px-3 py-1 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">全部待辦</button>
+          <button type="button" onclick="setTrayFilter('client')" id="tf-client" class="px-3 py-1 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">阿棠</button>
+          <button type="button" onclick="setTrayFilter('dev')" id="tf-dev" class="px-3 py-1 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">阿孟</button>
+          <button type="button" onclick="setTrayFilter('both')" id="tf-both" class="px-3 py-1 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">雙方</button>
+          <button type="button" onclick="setTrayFilter('done')" id="tf-done" class="px-3 py-1 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">已完成</button>
+        </div>
+        <span id="trayCountLabel" class="text-[11px] text-[var(--ink-muted)]"></span>
+      </div>
+
+      <!-- 積木池格網（手機單欄好按，平板 2 欄，桌機 3 欄） -->
+      <div id="trayGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" ondragover="event.preventDefault()" ondrop="onDropToTray(event)"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第三區塊：對接參考抽屜（帳號費用 ／ 素材表 ／ 資安與驗收） -->
+    <!-- ========================================================= -->
+    <section class="border border-[var(--line-soft)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-soft)] pb-4">
+        <div>
+          <div class="text-[10px] tracking-[0.2em] text-[var(--accent-camel)] uppercase">Reference Checklists</div>
+          <h2 class="font-editorial text-base tracking-[0.1em] font-normal mt-0.5">上線前檢查清單（帳號・素材・資安・驗收）</h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs no-print">
+          <button type="button" id="refBtn-accounts" onclick="setRefTab('accounts')" class="px-3 py-1.5 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer pill-active">帳號與網域</button>
+          <button type="button" id="refBtn-assets" onclick="setRefTab('assets')" class="px-3 py-1.5 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">阿棠素材表</button>
+          <button type="button" id="refBtn-security" onclick="setRefTab('security')" class="px-3 py-1.5 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">資安紅線</button>
+          <button type="button" id="refBtn-uat" onclick="setRefTab('uat')" class="px-3 py-1.5 border border-[var(--line-soft)] bg-[var(--bg-canvas)] cursor-pointer">上線驗收</button>
+        </div>
+      </div>
+
+      <div id="refContent" class="space-y-3"></div>
+    </section>
+
+    <!-- 頁尾與資安提醒 -->
+    <footer class="border-t border-[var(--line-soft)] pt-5 pb-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[var(--ink-muted)]">
+      <span>資安提醒：本合作板可放 GitHub Pages，請勿輸入任何帳號密碼、銀行帳號、API 金鑰或顧客個資。</span>
+      <button type="button" onclick="resetBoard()" class="border-b border-[var(--line-soft)] hover:text-[#99342D] cursor-pointer no-print">恢復預設排程</button>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 手中拿著積木時的浮動導引列（專為手機點擊兩段放置設計）      -->
+  <!-- ========================================================= -->
+  <div id="pickedBar" class="hidden fixed bottom-4 inset-x-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[540px] z-50 bg-[#2F261F] text-[#FAF8F2] px-4 py-3 shadow-lg border border-[#5A4D42] no-print">
+    <div class="flex items-center justify-between gap-3 text-xs">
+      <div class="min-w-0 space-y-0.5">
+        <div class="text-[10px] tracking-[0.16em] text-[#F4DC7A] uppercase">Holding Block · 請點上方空白時段放入</div>
+        <div id="pickedTitle" class="truncate font-medium"></div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="returnToTrayBtn" onclick="movePickedToTray()" class="hidden border border-[#8E7F70] px-2.5 py-1.5 text-[11px] text-[#EFEAD9] hover:bg-white/10 cursor-pointer">放回待辦區</button>
+        <button type="button" onclick="cancelPick()" class="border border-[#F4DC7A] bg-[#F4DC7A] text-[#2F261F] px-3 py-1.5 text-[11px] font-medium cursor-pointer">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 極簡 Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#2F261F] text-[#FAF8F2] text-xs px-4 py-2 tracking-[0.06em] max-w-[90vw] text-center no-print"></div>
+
+  <script>
+    const STORAGE_KEY = 'all_smiling_puzzle_board_v3';
+
+    // 平日兩週：2026/12/07（一）– 12/11（五）＆ 12/14（一）– 12/18（五）
+    const WEEKS = [
+      {
+        weekNo: 1,
+        label: '第 1 週｜對接開帳號・地基與前台',
+        days: [
+          { key: '12-07', date: '12/07', dow: '一', tag: '工作室對接' },
+          { key: '12-08', date: '12/08', dow: '二', tag: '地基資料庫' },
+          { key: '12-09', date: '12/09', dow: '三', tag: '前台開發' },
+          { key: '12-10', date: '12/10', dow: '四', tag: '實拍與結帳' },
+          { key: '12-11', date: '12/11', dow: '五', tag: '初版校稿' },
+        ]
+      },
+      {
+        weekNo: 2,
+        label: '第 2 週｜獨立後台・驗收與開賣',
+        days: [
+          { key: '12-14', date: '12/14', dow: '一', tag: '後台訂單' },
+          { key: '12-15', date: '12/15', dow: '二', tag: '印單與庫存' },
+          { key: '12-16', date: '12/16', dow: '三', tag: '實測與資安' },
+          { key: '12-17', date: '12/17', dow: '四', tag: '親友演練' },
+          { key: '12-18', date: '12/18', dow: '五', tag: '正式開賣' },
+        ]
+      }
+    ];
+
+    const SLOTS = [
+      { key: 'am', label: '上午', time: '09:00–12:00' },
+      { key: 'pm', label: '下午', time: '12:00–17:00' },
+      { key: 'ev', label: '晚上', time: '19:30–22:00' },
+    ];
+
+    const OWNER_STYLE = {
+      client: { label: '阿棠', bg: 'bg-[#FBF3D2]', border: 'border-[#DFC766]', dot: '#E2C34D', badge: 'bg-[#F4DC7A] text-[#2F261F]' },
+      dev:    { label: '阿孟', bg: 'bg-[#E5EFF2]', border: 'border-[#96B2BC]', dot: '#6C8E9B', badge: 'bg-[#D2E3E8] text-[#28444E]' },
+      both:   { label: '雙方', bg: 'bg-[#F4EFE4]', border: 'border-[#C4B299]', dot: '#9F8260', badge: 'bg-[#E5DEC9] text-[#2F261F]' },
+    };
+
+    // 預設積木資料（已自動避開阿孟週三／週五下午英文班，皆可自由搬移、勾選完成、新增）
+    const DEFAULT_BLOCKS = [
+      { id: 'b01', owner: 'both',   title: '工作室電腦開帳號（GitHub Private / Supabase / Vercel）', slot: '12-07_am', done: false },
+      { id: 'b02', owner: 'client', title: '決定網域（若買則刷卡）＋ 拷貝實拍原圖與庫存價目表',     slot: '12-07_pm', done: false },
+      { id: 'b03', owner: 'dev',    title: '建 Next.js 路線 C 專案 ＋ .gitignore 鎖死金鑰',           slot: '12-08_am', done: false },
+      { id: 'b04', owner: 'dev',    title: '建 Supabase 資料表 ＋ 圖庫 ＋ 啟用 RLS 隔離',             slot: '12-08_pm', done: false },
+      { id: 'b05', owner: 'dev',    title: '設 Vercel 環境變數 ＋ 完成首版自動部署',                  slot: '12-09_am', done: false },
+      { id: 'b06', owner: 'dev',    title: '開發首頁、收合故事、圖像流程、兩欄春聯與小物牆',          slot: '12-09_ev', done: false },
+      { id: 'b07', owner: 'dev',    title: '套入實拍圖 ＋ 提籃台灣下拉地址 ＋ LINE@ 複製跳轉',        slot: '12-10_am', done: false },
+      { id: 'b08', owner: 'dev',    title: '建立雙重核對「免登入查詢訂單」API',                       slot: '12-10_pm', done: false },
+      { id: 'b09', owner: 'client', title: '手機檢視預覽網站（校對照片、價格、文案）',                slot: '12-11_am', done: false },
+
+      { id: 'b10', owner: 'dev',    title: '建獨立 /admin 登入頁 ＋ 後端 API 權限驗證',               slot: '12-14_am', done: false },
+      { id: 'b11', owner: 'dev',    title: '後台 01 訂單：併單省運費、現貨預購拆單與結單策略',        slot: '12-14_pm', done: false },
+      { id: 'b12', owner: 'dev',    title: '後台列印 A5 貨單 ＋ 02 庫存系統即時同步前台',             slot: '12-15_am', done: false },
+      { id: 'b13', owner: 'dev',    title: '依阿棠初版校稿回饋微調版面與細節',                        slot: '12-15_pm', done: false },
+      { id: 'b14', owner: 'both',   title: '實機跑完 7-11／全家／郵寄、併單、拆單、印貨單與 LINE@',    slot: '12-16_am', done: false },
+      { id: 'b15', owner: 'dev',    title: '上線前 6 大資安紅線總檢核（RLS / Private / 查單）',       slot: '12-16_ev', done: false },
+      { id: 'b16', owner: 'both',   title: '找 2–3 位親友試買演練 ＋ 修正最後細節',                   slot: '12-17_am', done: false },
+      { id: 'b17', owner: 'client', title: '清空測試假單 ＋ 填入正式初始庫存與賣貨便確認',            slot: '12-17_pm', done: false },
+      { id: 'b18', owner: 'both',   title: '綁定正式網域（確認 HTTPS 綠鎖）＋ 檢查分享縮圖',          slot: '12-17_pm', done: false },
+      { id: 'b19', owner: 'client', title: 'IG／Threads／LINE@ 放連結正式開賣！（上午雙人待命）',     slot: '12-18_am', done: false },
+
+      // 預設放在下方待辦積木池（等雙方確認空檔再搬進週曆）
+      { id: 'b20', owner: 'client', title: '補拍缺少的春聯斗方或手作小物細節實拍照',                  slot: '', done: false },
+      { id: 'b21', owner: 'client', title: '確認 LINE@ 自動歡迎詞與 48 小時回報規則文案',             slot: '', done: false },
+      { id: 'b22', owner: 'dev',    title: '製作阿棠專屬《一頁式後台操作小抄》',                      slot: '', done: false },
+      { id: 'b23', owner: 'both',   title: '確認過年後是否加開綠界刷卡／Resend 自動出貨信',           slot: '', done: false },
+    ];
+
+    // 固定鎖定勿擾行程：阿孟兩週的週三 12:00–16:00、週五 12:00–16:30 英文班
+    const DEFAULT_LOCKS = {
+      '12-09_pm': { who: '阿孟沒空', reason: '英文班 12:00–16:00' },
+      '12-11_pm': { who: '阿孟沒空', reason: '英文班 12:00–16:30' },
+      '12-16_pm': { who: '阿孟沒空', reason: '英文班 12:00–16:00' },
+      '12-18_pm': { who: '阿孟沒空', reason: '英文班 12:00–16:30' },
+    };
+
+    const REF_DATA = {
+      accounts: [
+        { id: 'r_acc1', title: 'GitHub Private Repo（阿棠已申請，加阿孟 Collaborator）', sub: '免費・免刷卡｜程式碼設 Private，.env 絕不推上 Git' },
+        { id: 'r_acc2', title: 'Supabase（阿棠 GitHub 一鍵註冊）', sub: '免費・免刷卡｜獨立資料庫＋作品圖庫＋後台登入＋強制開 RLS' },
+        { id: 'r_acc3', title: 'Vercel（阿棠 GitHub 一鍵註冊並綁定 Repo）', sub: '免費・免刷卡｜自動 HTTPS 部署與集中保管私密環境變數' },
+        { id: 'r_acc4', title: '既有收款確認：7-11 賣貨便 / 全家好賣+ / 郵寄收款', sub: '已有即可｜12 月中開賣免等綠界審核，直接 LINE@ 對單開連結' },
+        { id: 'r_acc5', title: '專屬網域（選購：Cloudflare Registrar 約 NT$330/年）', sub: '需阿棠本人刷卡｜若暫不買可先用免費 .vercel.app 準時開賣' },
+      ],
+      assets: [
+        { id: 'r_as1', title: '2027 春聯每款實拍圖（正方形 1:1，寬 1200px 以上原圖）', sub: '自然光平拍不裁字邊；請用雲端或 USB 拷貝，勿用 LINE 預設壓縮' },
+        { id: 'r_as2', title: '手作布藝與小物實拍圖（直式 4:5，每款 1–3 張）', sub: '平安符袋、手帕夾、鏡子胸章、圍兜等正面＋細節照' },
+        { id: 'r_as3', title: '過往作品集 Archive 精選照（4–8 張正方形）', sub: '供官網 04 許願再開團藝廊展示' },
+        { id: 'r_as4', title: '完整商品清單表（品名 / 售價 / 現貨或預購 / 初始庫存）', sub: '工作室現場直接匯入正式資料庫' },
+      ],
+      security: [
+        { id: 'r_sec1', title: 'GitHub Repo 為 Private，且完全無 .env 或金鑰進歷史紀錄', sub: '檢查 .gitignore 鎖死 .env*' },
+        { id: 'r_sec2', title: '所有私密金鑰只放 Vercel 環境變數，前端無 Service Role Key', sub: '檢查 NEXT_PUBLIC_* 絕不含私密金鑰' },
+        { id: 'r_sec3', title: 'Supabase 全部資料表啟用 RLS 權限隔離', sub: '確認公開金鑰無法直接讀取訂單或顧客個資' },
+        { id: 'r_sec4', title: '後台 /admin 採 Supabase Auth 登入 ＋ 後端 API 驗證管理員身分', sub: '不可僅靠前端隱藏入口' },
+        { id: 'r_sec5', title: '免登入查單採「單號＋手機雙重核對」＋ 個資遮罩 ＋ 限流', sub: '超商取貨不收集地址；開賣前清除測試假單與 log 個資' },
+      ],
+      uat: [
+        { id: 'r_uat1', title: '手機版（IG / LINE 內建瀏覽器）兩欄商品、常駐選單與提籃操作順暢', sub: '實測 iPhone 與 Android' },
+        { id: 'r_uat2', title: '7-11／全家免填地址；郵寄必選付款（LINE Pay／街口／ATM）＋台灣下拉地址', sub: '確認郵遞區號自動帶入' },
+        { id: 'r_uat3', title: '下單完成複製明細並直連官方 LINE@ (@148fljsu) 加入／對話頁', sub: '確認跨手機與電腦不跳 LINE 首頁' },
+        { id: 'r_uat4', title: '後台實測：併單省運費、現貨預購拆單、列印 A5 貨單、庫存即時連動前台', sub: '填寫寄件編號後確認客人查單立刻同步' },
+      ],
+    };
+
+    // ===== 狀態載入（支援 URL hash 分享直接同步給對方！） =====
+    function defaultState() {
+      return {
+        blocks: JSON.parse(JSON.stringify(DEFAULT_BLOCKS)),
+        locks: JSON.parse(JSON.stringify(DEFAULT_LOCKS)),
+        checks: {},
+      };
+    }
+
+    function loadInitialState() {
+      // 優先讀取分享網址中的 #b=... 狀態
+      if (window.location.hash.startsWith('#b=')) {
+        try {
+          const raw = decodeURIComponent(atob(window.location.hash.slice(3)));
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.blocks) && parsed.locks) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            setTimeout(() => showToast('已載入對方分享的最新排程與勿擾時段！'), 350);
+            return parsed;
+          }
+        } catch {}
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.blocks)) {
+          if (saved.locks) {
+            Object.values(saved.locks).forEach(lk => {
+              if (lk && lk.who === '我方沒空') lk.who = '阿孟沒空';
+            });
+          }
+          return saved;
+        }
+      } catch {}
+      return defaultState();
+    }
+
+    let app = loadInitialState();
+    let boardMode = 'move';          // 'move' | 'lock'
+    let lockWho = '阿孟沒空';
+    let activeWeek = 1;              // 1 | 2
+    let mobileSelectedDay = '12-07';
+    let mobileCalView = 'day';       // 'day' | 'all'
+    let desktopCalView = 'single';   // 'single' | 'both'
+    let pickedBlockId = null;        // 手中正拿取的積木 ID
+    let trayFilter = 'unscheduled';
+    let refTab = 'accounts';
+
+    function saveApp() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); } catch {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // ===== 模式與檢視切換 =====
+    function setBoardMode(mode) {
+      boardMode = mode;
+      if (mode === 'lock') cancelPick(true);
+      document.getElementById('modeMoveBtn').className = mode === 'move'
+        ? 'inline-flex items-center gap-2 px-3.5 py-2 border text-xs tracking-[0.08em] cursor-pointer transition pill-active'
+        : 'inline-flex items-center gap-2 px-3.5 py-2 border border-[var(--line-soft)] bg-[var(--bg-canvas)] text-[var(--ink-main)] text-xs tracking-[0.08em] cursor-pointer transition';
+      document.getElementById('modeLockBtn').className = mode === 'lock'
+        ? 'inline-flex items-center gap-2 px-3.5 py-2 border text-xs tracking-[0.08em] cursor-pointer transition lock-mode-active'
+        : 'inline-flex items-center gap-2 px-3.5 py-2 border border-[var(--lock-red-border)] bg-[var(--lock-red-bg)] text-[var(--lock-red-ink)] text-xs tracking-[0.08em] cursor-pointer transition';
+      document.getElementById('lockToolbar').classList.toggle('hidden', mode !== 'lock');
+      renderCalendar();
+    }
+
+    function setLockWho(who) {
+      lockWho = who;
+      const map = { '阿棠沒空': 'lw-client', '阿孟沒空': 'lw-dev', '雙方勿擾': 'lw-both' };
+      Object.entries(map).forEach(([label, id]) => {
+        const el = document.getElementById(id);
+        el.className = label === who
+          ? 'px-2.5 py-1 border border-[var(--lock-red-border)] bg-[var(--lock-red-ink)] text-white text-[11px] cursor-pointer'
+          : 'px-2.5 py-1 border border-[var(--lock-red-border)] bg-white text-[var(--lock-red-ink)] text-[11px] cursor-pointer';
+      });
+    }
+
+    function setActiveWeek(w) {
+      activeWeek = w;
+      mobileSelectedDay = WEEKS[w - 1].days[0].key;
+      document.getElementById('w1Btn').className = w === 1 ? 'px-3.5 py-1.5 cursor-pointer transition pill-active' : 'px-3.5 py-1.5 text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer transition';
+      document.getElementById('w2Btn').className = w === 2 ? 'px-3.5 py-1.5 cursor-pointer transition pill-active' : 'px-3.5 py-1.5 text-[var(--ink-muted)] hover:text-[var(--ink-main)] cursor-pointer transition';
+      renderCalendar();
+    }
+
+    function setMobileDay(dayKey) {
+      mobileSelectedDay = dayKey;
+      renderCalendar();
+    }
+
+    function setMobileCalView(v) {
+      mobileCalView = v;
+      document.getElementById('mViewDayBtn').className = v === 'day' ? 'px-2.5 py-1 cursor-pointer pill-active' : 'px-2.5 py-1 cursor-pointer';
+      document.getElementById('mViewAllBtn').className = v === 'all' ? 'px-2.5 py-1 cursor-pointer pill-active' : 'px-2.5 py-1 cursor-pointer';
+      renderCalendar();
+    }
+
+    function setDesktopCalView(v) {
+      desktopCalView = v;
+      document.getElementById('dViewSingleBtn').className = v === 'single' ? 'px-2.5 py-1 cursor-pointer pill-active' : 'px-2.5 py-1 cursor-pointer';
+      document.getElementById('dViewBothBtn').className = v === 'both' ? 'px-2.5 py-1 cursor-pointer pill-active' : 'px-2.5 py-1 cursor-pointer';
+      renderCalendar();
+    }
+
+    // ===== 積木點擊拿起 → 再次點擊放置（兼支援桌機拖曳） =====
+    function pickBlock(blockId, e) {
+      if (e) e.stopPropagation();
+      if (boardMode === 'lock') {
+        showToast('目前是「紅鎖勿擾」模式；請先切回「搬移／放入積木」');
+        return;
+      }
+      if (pickedBlockId === blockId) {
+        cancelPick();
+        return;
+      }
+      pickedBlockId = blockId;
+      const b = app.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      document.getElementById('pickedTitle').textContent = `[${OWNER_STYLE[b.owner].label}] ${b.title}`;
+      document.getElementById('returnToTrayBtn').classList.toggle('hidden', !b.slot);
+      document.getElementById('pickedBar').classList.remove('hidden');
+      renderAll();
+      // 若從下方待辦區拿起，柔和捲動讓上方週曆可見
+      if (!b.slot) {
+        document.getElementById('heroCalendar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function cancelPick(silent) {
+      pickedBlockId = null;
+      document.getElementById('pickedBar').classList.add('hidden');
+      if (!silent) renderAll();
+    }
+
+    function movePickedToTray() {
+      if (!pickedBlockId) return;
+      const b = app.blocks.find(x => x.id === pickedBlockId);
+      if (b) {
+        b.slot = '';
+        saveApp();
+        showToast('已將積木放回下方待辦區');
+      }
+      cancelPick();
+    }
+
+    function onSlotClick(slotKey) {
+      const lock = app.locks[slotKey];
+
+      // 1. 紅鎖勿擾模式：點擊鎖定或解鎖
+      if (boardMode === 'lock') {
+        if (lock) {
+          delete app.locks[slotKey];
+          saveApp();
+          renderCalendar();
+          showToast('已解除此時段勿擾鎖定，恢復為有空可排程');
+          return;
+        }
+        const existingBlocks = app.blocks.filter(b => b.slot === slotKey);
+        if (existingBlocks.length > 0) {
+          existingBlocks.forEach(b => b.slot = '');
+          showToast(`已鎖定為「${lockWho}」，原排程積木已退回待辦區`);
+        } else {
+          showToast(`已標記紅鎖勿擾：${lockWho}`);
+        }
+        const reason = document.getElementById('lockReasonInput').value.trim();
+        app.locks[slotKey] = { who: lockWho, reason };
+        saveApp();
+        renderAll();
+        return;
+      }
+
+      // 2. 排程積木模式：手中拿著積木 → 放入此格
+      if (pickedBlockId) {
+        if (lock) {
+          showToast(`此時段為「${lock.who}」勿擾鎖定，無法放入任務`);
+          return;
+        }
+        const b = app.blocks.find(x => x.id === pickedBlockId);
+        if (b) {
+          b.slot = slotKey;
+          saveApp();
+          pickedBlockId = null;
+          document.getElementById('pickedBar').classList.add('hidden');
+          renderAll();
+          showToast(`已放入「${formatSlotLabel(slotKey)}」`);
+        }
+        return;
+      }
+
+      // 3. 空手點擊空白槽：友善引導
+      if (lock) {
+        showToast(`${lock.who}${lock.reason ? '（' + lock.reason + '）' : ''} — 如需修改請點上方「標記沒空」`);
+      } else {
+        showToast('點任一待辦積木「拿起」，再點此空格即可放入');
+      }
+    }
+
+    // 桌機拖曳相容
+    function onDragStartBlock(e, blockId) {
+      e.dataTransfer.setData('text/plain', blockId);
+      pickedBlockId = blockId;
+    }
+
+    function onDropToSlot(e, slotKey) {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain') || pickedBlockId;
+      if (!id) return;
+      if (app.locks[slotKey]) {
+        showToast('此時段已紅鎖勿擾，無法放入');
+        cancelPick();
+        return;
+      }
+      const b = app.blocks.find(x => x.id === id);
+      if (b) {
+        b.slot = slotKey;
+        saveApp();
+        pickedBlockId = null;
+        document.getElementById('pickedBar').classList.add('hidden');
+        renderAll();
+        showToast(`已移至「${formatSlotLabel(slotKey)}」`);
+      }
+    }
+
+    function onDropToTray(e) {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain') || pickedBlockId;
+      if (!id) return;
+      const b = app.blocks.find(x => x.id === id);
+      if (b && b.slot) {
+        b.slot = '';
+        saveApp();
+        cancelPick();
+        showToast('已移回待辦積木區');
+      }
+    }
+
+    function toggleBlockDone(blockId, e) {
+      if (e) e.stopPropagation();
+      const b = app.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      b.done = !b.done;
+      saveApp();
+      renderAll();
+    }
+
+    function addNewBlock(e) {
+      e.preventDefault();
+      const input = document.getElementById('newBlockTitle');
+      const title = input.value.trim();
+      if (!title) { showToast('請先輸入待辦內容'); return; }
+      const owner = document.getElementById('newBlockOwner').value;
+      const id = 'b_' + Date.now();
+      app.blocks.unshift({ id, owner, title, slot: '', done: false });
+      input.value = '';
+      saveApp();
+      trayFilter = 'unscheduled';
+      setTrayFilter('unscheduled');
+      showToast('已新增積木，點一下即可拿起放到上方週曆');
+    }
+
+    function deleteCustomBlock(blockId, e) {
+      if (e) e.stopPropagation();
+      if (!confirm('要刪除這塊待辦積木嗎？')) return;
+      app.blocks = app.blocks.filter(b => b.id !== blockId);
+      if (pickedBlockId === blockId) cancelPick(true);
+      saveApp();
+      renderAll();
+    }
+
+    function formatSlotLabel(slotKey) {
+      if (!slotKey) return '尚未排程';
+      const [dk, sk] = slotKey.split('_');
+      const slot = SLOTS.find(s => s.key === sk);
+      return `${dk.replace('-', '/')} ${slot ? slot.label : ''}`;
+    }
+
+    // ===== 視覺週曆渲染 =====
+    function renderSlotCell(dayKey, slotObj) {
+      const slotKey = `${dayKey}_${slotObj.key}`;
+      const lock = app.locks[slotKey];
+      const blocks = app.blocks.filter(b => b.slot === slotKey);
+      const isPickReady = boardMode === 'move' && pickedBlockId && !lock;
+      const isLockMode = boardMode === 'lock';
+
+      if (lock) {
+        return `
+          <div onclick="onSlotClick('${slotKey}')" class="slot-locked p-2.5 min-h-[78px] flex flex-col justify-between cursor-pointer transition ${isLockMode ? 'ring-1 ring-[#99342D]' : ''}">
+            <div class="flex items-center justify-between gap-1 text-[10px]">
+              <span class="inline-flex items-center gap-1 font-medium">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="9" rx="1.5"/><path stroke-linecap="round" d="M8 11V8a4 4 0 018 0v3"/>
+                </svg>
+                <span>${lock.who}</span>
+              </span>
+              <span class="text-[9.5px] opacity-75">${slotObj.label}</span>
+            </div>
+            <div class="text-[11px] leading-snug mt-1">${lock.reason || '此時段不打擾'}</div>
+            ${isLockMode ? `<div class="text-[9.5px] underline mt-1">點擊解除鎖定</div>` : ''}
+          </div>
+        `;
+      }
+
+      const emptyText = isLockMode
+        ? '點擊標為紅鎖勿擾'
+        : (isPickReady ? '點此放入積木' : '有空可安排');
+
+      return `
+        <div
+          onclick="onSlotClick('${slotKey}')"
+          ondragover="event.preventDefault()"
+          ondrop="onDropToSlot(event, '${slotKey}')"
+          class="border border-[var(--line-soft)] bg-[var(--bg-canvas)]/75 p-2 min-h-[82px] flex flex-col gap-1.5 transition ${isPickReady ? 'slot-ready' : ''} ${isLockMode ? 'slot-lock-mode' : ''}">
+          <div class="flex items-center justify-between text-[10px] text-[var(--ink-muted)] px-0.5">
+            <span>${slotObj.label}</span>
+            <span class="text-[9.5px] opacity-75">${slotObj.time}</span>
+          </div>
+          ${blocks.length === 0
+            ? `<div class="flex-1 flex items-center justify-center text-[10.5px] ${isPickReady ? 'text-[var(--ink-main)] font-medium' : (isLockMode ? 'text-[var(--lock-red-ink)]' : 'text-[var(--ink-muted)]/70')}">${emptyText}</div>`
+            : blocks.map(b => renderCalendarBlock(b)).join('')
+          }
+          ${blocks.length > 0 && isPickReady ? `<div class="text-center text-[10px] text-[var(--accent-camel)] pt-0.5">＋ 點此再放一塊</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderCalendarBlock(b) {
+      const os = OWNER_STYLE[b.owner];
+      const picked = pickedBlockId === b.id;
+      const cardTone = b.done
+        ? 'bg-[#E7EFE3] border-[#9BB698] text-[#3B5939]'
+        : `${os.bg} ${os.border} text-[var(--ink-main)]`;
+      return `
+        <div
+          draggable="true"
+          ondragstart="onDragStartBlock(event, '${b.id}')"
+          onclick="pickBlock('${b.id}', event)"
+          class="block-card border ${cardTone} p-2 text-[11px] leading-snug cursor-pointer ${picked ? 'block-picked' : ''}">
+          <div class="flex items-start gap-2">
+            <button type="button" onclick="toggleBlockDone('${b.id}', event)" aria-label="切換完成狀態" class="mt-0.5 w-4 h-4 rounded-full border shrink-0 flex items-center justify-center cursor-pointer ${b.done ? 'bg-[#3B5939] border-[#3B5939] text-white' : 'border-[var(--ink-main)]/45 bg-white/80'}">
+              ${b.done ? `<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 mb-0.5">
+                <span class="text-[9.5px] px-1.5 py-0.25 ${b.done ? 'bg-[#3B5939]/15 text-[#3B5939]' : os.badge}">${os.label}</span>
+                ${picked ? `<span class="text-[9.5px] text-[var(--ink-main)] font-medium">· 拿取中</span>` : ''}
+              </div>
+              <div class="${b.done ? 'line-through opacity-80' : ''}">${b.title}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMobileDayStrip() {
+      const wk = WEEKS[activeWeek - 1];
+      const strip = document.getElementById('mobileDayStrip');
+      strip.innerHTML = wk.days.map(d => {
+        const selected = mobileCalView === 'day' && mobileSelectedDay === d.key;
+        const dots = SLOTS.map(s => {
+          const sk = `${d.key}_${s.key}`;
+          if (app.locks[sk]) return `<span class="w-2 h-2 rounded-full bg-[#C85A52]" title="勿擾"></span>`;
+          const bs = app.blocks.filter(b => b.slot === sk);
+          if (bs.length > 0) {
+            const allDone = bs.every(x => x.done);
+            const color = allDone ? '#4B6A49' : OWNER_STYLE[bs[0].owner].dot;
+            return `<span class="w-2 h-2 rounded-full" style="background:${color}"></span>`;
+          }
+          return `<span class="w-2 h-2 rounded-full border border-[var(--line-soft)] bg-white"></span>`;
+        }).join('');
+
+        return `
+          <button type="button" onclick="setMobileDay('${d.key}')" class="py-2 px-1 border text-center cursor-pointer transition ${selected ? 'border-[var(--ink-main)] bg-[var(--accent-butter)]/70' : 'border-[var(--line-soft)] bg-[var(--bg-canvas)]'}">
+            <div class="text-[10px] text-[var(--ink-muted)]">週${d.dow}</div>
+            <div class="font-editorial text-xs mt-0.5">${d.date}</div>
+            <div class="flex items-center justify-center gap-1 mt-1.5">${dots}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderWeekBlock(wk, onlyDayKey = null) {
+      const daysToShow = onlyDayKey ? wk.days.filter(d => d.key === onlyDayKey) : wk.days;
+      return `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-editorial tracking-[0.08em] text-[var(--ink-main)]">${wk.label}</span>
+            <span class="text-[10.5px] text-[var(--ink-muted)]">平日 5 天 · 早／午／晚</span>
+          </div>
+          <div class="grid grid-cols-1 ${onlyDayKey ? '' : 'md:grid-cols-5'} gap-2.5">
+            ${daysToShow.map(d => `
+              <div class="border border-[var(--line-soft)] bg-[var(--bg-surface)] flex flex-col">
+                <div class="px-3 py-2 border-b border-[var(--line-soft)] flex items-baseline justify-between" style="background-color: var(--bg-band);">
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="font-editorial text-sm">${d.date}</span>
+                    <span class="text-[10.5px] text-[var(--ink-muted)]">(${d.dow})</span>
+                  </div>
+                  <span class="text-[10px] text-[var(--accent-camel)]">${d.tag}</span>
+                </div>
+                <div class="p-2 space-y-2 flex-1 flex flex-col">
+                  ${SLOTS.map(s => renderSlotCell(d.key, s)).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendar() {
+      renderMobileDayStrip();
+      const board = document.getElementById('calendarBoard');
+      const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+      if (isDesktop) {
+        const weeksToRender = desktopCalView === 'both' ? WEEKS : [WEEKS[activeWeek - 1]];
+        board.innerHTML = weeksToRender.map(wk => renderWeekBlock(wk)).join('');
+      } else {
+        const wk = WEEKS[activeWeek - 1];
+        if (mobileCalView === 'day') {
+          board.innerHTML = renderWeekBlock(wk, mobileSelectedDay);
+        } else {
+          board.innerHTML = renderWeekBlock(wk, null);
+        }
+      }
+    }
+
+    // ===== 下方待辦事項積木池 =====
+    function setTrayFilter(f) {
+      trayFilter = f;
+      ['unscheduled', 'all', 'client', 'dev', 'both', 'done'].forEach(k => {
+        const el = document.getElementById('tf-' + k);
+        if (el) el.classList.toggle('chip-active', k === f);
+      });
+      renderTray();
+    }
+
+    function renderTray() {
+      const list = app.blocks.filter(b => {
+        if (trayFilter === 'unscheduled') return !b.slot && !b.done;
+        if (trayFilter === 'done') return b.done;
+        if (['client', 'dev', 'both'].includes(trayFilter)) return b.owner === trayFilter;
+        return true;
+      });
+      document.getElementById('trayCountLabel').textContent = `顯示 ${list.length} 塊積木`;
+
+      const grid = document.getElementById('trayGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-[var(--ink-muted)] border border-dashed border-[var(--line-soft)]">這個分類目前沒有積木（可直接上方新增，或切換「全部待辦」查看）</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(b => {
+        const os = OWNER_STYLE[b.owner];
+        const picked = pickedBlockId === b.id;
+        const cardTone = b.done
+          ? 'bg-[#E7EFE3]/75 border-[#9BB698] text-[#3B5939]'
+          : `${os.bg} ${os.border} text-[var(--ink-main)]`;
+        return `
+          <div
+            draggable="true"
+            ondragstart="onDragStartBlock(event, '${b.id}')"
+            onclick="pickBlock('${b.id}', event)"
+            class="block-card border ${cardTone} p-3.5 text-xs space-y-2 cursor-pointer ${picked ? 'block-picked' : ''}">
+            <div class="flex items-start gap-2.5">
+              <button type="button" onclick="toggleBlockDone('${b.id}', event)" aria-label="切換完成狀態" class="mt-0.5 w-4 h-4 rounded-full border shrink-0 flex items-center justify-center cursor-pointer ${b.done ? 'bg-[#3B5939] border-[#3B5939] text-white' : 'border-[var(--ink-main)]/45 bg-white'}">
+                ${b.done ? `<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+              </button>
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-[10px] px-2 py-0.5 ${b.done ? 'bg-[#3B5939]/15 text-[#3B5939]' : os.badge}">${os.label}</span>
+                  <span class="text-[10px] text-[var(--ink-muted)]">${b.slot ? '已排：' + formatSlotLabel(b.slot) : '未排入週曆'}</span>
+                </div>
+                <div class="leading-relaxed font-medium ${b.done ? 'line-through opacity-80' : ''}">${b.title}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-black/10 text-[10.5px] text-[var(--ink-muted)]">
+              <span>${picked ? '已拿起・請點上方空時段放入' : '點擊拿起並排入週曆'}</span>
+              ${b.id.startsWith('b_') ? `<button type="button" onclick="deleteCustomBlock('${b.id}', event)" class="hover:text-[#99342D] cursor-pointer">刪除</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===== 第三區塊：參考清單 =====
+    function setRefTab(tab) {
+      refTab = tab;
+      ['accounts', 'assets', 'security', 'uat'].forEach(k => {
+        document.getElementById('refBtn-' + k).classList.toggle('pill-active', k === tab);
+      });
+      renderRefTab();
+    }
+
+    function toggleRefCheck(id) {
+      app.checks[id] = !app.checks[id];
+      saveApp();
+      renderAll();
+    }
+
+    function renderRefTab() {
+      const items = REF_DATA[refTab] || [];
+      document.getElementById('refContent').innerHTML = items.map(it => {
+        const done = !!app.checks[it.id];
+        return `
+          <label class="flex items-start gap-3 p-3.5 border border-[var(--line-soft)] bg-[var(--bg-canvas)]/70 cursor-pointer text-xs ${done ? 'opacity-60' : ''}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleRefCheck('${it.id}')" class="mt-0.5 w-4 h-4 accent-[#2F261F] shrink-0 cursor-pointer" />
+            <div class="space-y-0.5">
+              <div class="font-medium text-[var(--ink-main)] ${done ? 'line-through' : ''}">${it.title}</div>
+              <div class="text-[11px] text-[var(--ink-muted)]">${it.sub}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // ===== 進度統計與跨裝置分享同步 =====
+    function renderStats() {
+      const allRef = Object.values(REF_DATA).flat();
+      const total = app.blocks.length + allRef.length;
+      const done = app.blocks.filter(b => b.done).length + allRef.filter(r => app.checks[r.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('overallPct').textContent = pct + '%';
+      document.getElementById('overallPctMobile').textContent = pct + '%';
+      document.getElementById('overallFrac').textContent = `(${done}/${total})`;
+      document.getElementById('overallBar').style.width = pct + '%';
+    }
+
+    function copyText(text, okMsg) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(okMsg); } catch {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    // 產生含目前排程與紅色勿擾的分享連結（免後端資料庫也能雙方互傳最新積木盤！）
+    function copyShareUrl() {
+      try {
+        const encoded = btoa(encodeURIComponent(JSON.stringify(app)));
+        const base = window.location.href.split('#')[0];
+        copyText(`${base}#b=${encoded}`, '已複製「含最新排程與勿擾時段」的連結，貼到 LINE 對方打開立刻同步！');
+      } catch {
+        showToast('產生連結失敗，請改用「傳 LINE 文字」');
+      }
+    }
+
+    function copyStatusForLine() {
+      const lockLines = Object.entries(app.locks).sort().map(([sk, lk]) =>
+        `・${formatSlotLabel(sk)}｜${lk.who}${lk.reason ? '（' + lk.reason + '）' : ''}`
+      );
+      const upcoming = app.blocks.filter(b => b.slot && !b.done).sort((a, b) => a.slot.localeCompare(b.slot)).slice(0, 8);
+      const pct = document.getElementById('overallPct').textContent;
+      const lines = [
+        '【兜笑了官網 12/07–12/18 協作進度同步】',
+        `整體完成度：${pct}`,
+        '',
+        '— 已鎖定勿擾時段（不打擾）：',
+        ...(lockLines.length ? lockLines : ['・目前無鎖定時段']),
+        '',
+        '— 近期排程待辦：',
+        ...(upcoming.length ? upcoming.map(b => `・[${formatSlotLabel(b.slot)}] (${OWNER_STYLE[b.owner].label}) ${b.title}`) : ['・目前排程皆已完成']),
+      ];
+      copyText(lines.join('\n'), '已複製進度與勿擾摘要，可直接貼到 LINE！');
+    }
+
+    function resetBoard() {
+      if (!confirm('要恢復預設的 12/07–12/18 雙週排程嗎？（會清除自訂修改）')) return;
+      app = defaultState();
+      saveApp();
+      cancelPick(true);
+      renderAll();
+      showToast('已恢復預設雙週積木排程');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderCalendar();
+      renderTray();
+      renderRefTab();
+    }
+
+    window.addEventListener('resize', () => {
+      clearTimeout(window._resizeTimer);
+      window._resizeTimer = setTimeout(renderCalendar, 120);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
