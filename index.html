@@ -426,34 +426,40 @@
       both:   { label: '雙方', bg: 'bg-[#F4EFE4]', border: 'border-[#C4B299]', dot: '#9F8260', badge: 'bg-[#E5DEC9] text-[#2F261F]' },
     };
 
-    // 預設積木資料（已自動避開阿孟週三／週五下午英文班，皆可自由搬移、勾選完成、新增）
+    const BOARD_REVISION = 2;
+
+    // 預設積木資料（依完整度檢驗報告更新：含多頁架構、手機商品後台、LINE 新單通知、防假單、法規頁與上線後擴充）
     const DEFAULT_BLOCKS = [
-      { id: 'b01', owner: 'both',   title: '工作室電腦開帳號（GitHub Private / Supabase / Vercel）', slot: '12-07_am', done: false },
-      { id: 'b02', owner: 'client', title: '決定網域（若買則刷卡）＋ 拷貝實拍原圖與庫存價目表',     slot: '12-07_pm', done: false },
-      { id: 'b03', owner: 'dev',    title: '建 Next.js 路線 C 專案 ＋ .gitignore 鎖死金鑰',           slot: '12-08_am', done: false },
-      { id: 'b04', owner: 'dev',    title: '建 Supabase 資料表 ＋ 圖庫 ＋ 啟用 RLS 隔離',             slot: '12-08_pm', done: false },
-      { id: 'b05', owner: 'dev',    title: '設 Vercel 環境變數 ＋ 完成首版自動部署',                  slot: '12-09_am', done: false },
-      { id: 'b06', owner: 'dev',    title: '開發首頁、收合故事、圖像流程、兩欄春聯與小物牆',          slot: '12-09_ev', done: false },
-      { id: 'b07', owner: 'dev',    title: '套入實拍圖 ＋ 提籃台灣下拉地址 ＋ LINE@ 複製跳轉',        slot: '12-10_am', done: false },
-      { id: 'b08', owner: 'dev',    title: '建立雙重核對「免登入查詢訂單」API',                       slot: '12-10_pm', done: false },
-      { id: 'b09', owner: 'client', title: '手機檢視預覽網站（校對照片、價格、文案）',                slot: '12-11_am', done: false },
+      { id: 'b01', owner: 'both',   title: '【MVP】工作室電腦開帳號（GitHub Private / Supabase / Vercel）＋ LINE Messaging API 頻道', slot: '12-07_am', done: false },
+      { id: 'b02', owner: 'client', title: '【MVP】決定網域 ＋ 拷貝實拍原圖與價目表 ＋ 確認是否有稅籍可開發票', slot: '12-07_pm', done: false },
+      { id: 'b03', owner: 'dev',    title: '【MVP】建 Next.js 多頁架構（/shop、/product/[id]、/archive、/guide、/track、/admin）＋ 鎖死 .gitignore', slot: '12-08_am', done: false },
+      { id: 'b04', owner: 'dev',    title: '【MVP】建 Supabase 資料表（含狀態/預購/保養）＋ 關閉公開註冊 ＋ 管理員白名單 ＋ RLS', slot: '12-08_pm', done: false },
+      { id: 'b05', owner: 'dev',    title: '【MVP】設 Vercel 環境變數（含 LINE Token）＋ Storage 權限 ＋ 首版部署', slot: '12-09_am', done: false },
+      { id: 'b06', owner: 'dev',    title: '【MVP】開發首頁、收合故事、圖像流程、/shop 分類牆與可分享商品頁 /product/[id]', slot: '12-09_ev', done: false },
+      { id: 'b07', owner: 'dev',    title: '【MVP】套入實拍圖 ＋ 台灣下拉地址 ＋ 依稅籍調整發票欄位 ＋ LINE@ 複製跳轉', slot: '12-10_am', done: false },
+      { id: 'b08', owner: 'dev',    title: '【MVP】雙重核對查單 API ＋ 防假單機制（防機器人/數量上限/限流/48h 自動釋放）', slot: '12-10_pm', done: false },
+      { id: 'b09', owner: 'client', title: '【MVP】手機檢視預覽網站（校對照片、價格、文案與獨立商品分享連結）', slot: '12-11_am', done: false },
 
-      { id: 'b10', owner: 'dev',    title: '建獨立 /admin 登入頁 ＋ 後端 API 權限驗證',               slot: '12-14_am', done: false },
-      { id: 'b11', owner: 'dev',    title: '後台 01 訂單：併單省運費、現貨預購拆單與結單策略',        slot: '12-14_pm', done: false },
-      { id: 'b12', owner: 'dev',    title: '後台列印 A5 貨單 ＋ 02 庫存系統即時同步前台',             slot: '12-15_am', done: false },
-      { id: 'b13', owner: 'dev',    title: '依阿棠初版校稿回饋微調版面與細節',                        slot: '12-15_pm', done: false },
-      { id: 'b14', owner: 'both',   title: '實機跑完 7-11／全家／郵寄、併單、拆單、印貨單與 LINE@',    slot: '12-16_am', done: false },
-      { id: 'b15', owner: 'dev',    title: '上線前 6 大資安紅線總檢核（RLS / Private / 查單）',       slot: '12-16_ev', done: false },
-      { id: 'b16', owner: 'both',   title: '找 2–3 位親友試買演練 ＋ 修正最後細節',                   slot: '12-17_am', done: false },
-      { id: 'b17', owner: 'client', title: '清空測試假單 ＋ 填入正式初始庫存與賣貨便確認',            slot: '12-17_pm', done: false },
-      { id: 'b18', owner: 'both',   title: '綁定正式網域（確認 HTTPS 綠鎖）＋ 檢查分享縮圖',          slot: '12-17_pm', done: false },
-      { id: 'b19', owner: 'client', title: 'IG／Threads／LINE@ 放連結正式開賣！（上午雙人待命）',     slot: '12-18_am', done: false },
+      { id: 'b10', owner: 'dev',    title: '【MVP】建獨立 /admin 登入 ＋ 手機商品後台（拍照壓縮 WebP、去 GPS 定位、庫存與暫停開關）', slot: '12-14_am', done: false },
+      { id: 'b11', owner: 'dev',    title: '【MVP】後台訂單 SOP（併單、拆單、結單）＋ 新單 LINE Messaging API 推播（滿額改寄信）', slot: '12-14_pm', done: false },
+      { id: 'b12', owner: 'dev',    title: '【MVP】後台列印 A5 貨單 ＋ 庫存系統（含快速 −/＋、複製商品）即時同步前台', slot: '12-15_am', done: false },
+      { id: 'b13', owner: 'dev',    title: '【MVP】補齊 /guide 隱私權政策（含個資保存期限）、購物須知、客製品退換貨例外 ＋ 校稿微調', slot: '12-15_pm', done: false },
+      { id: 'b14', owner: 'both',   title: '【MVP】實機跑完 7-11／全家／郵寄、併單、拆單、印貨單、手機上架與 LINE 新單通知', slot: '12-16_am', done: false },
+      { id: 'b15', owner: 'dev',    title: '【MVP】上線前資安總檢核（關公開註冊、白名單、去 EXIF、RLS、防假單、log 不印個資）', slot: '12-16_ev', done: false },
+      { id: 'b16', owner: 'both',   title: '【MVP】找 2–3 位親友試買演練 ＋ 修正最後細節', slot: '12-17_am', done: false },
+      { id: 'b17', owner: 'client', title: '【MVP】清空測試假單 ＋ 用手機後台確認正式初始庫存與賣貨便', slot: '12-17_pm', done: false },
+      { id: 'b18', owner: 'both',   title: '【MVP】綁定正式網域（確認 HTTPS 綠鎖）＋ 檢查分享縮圖', slot: '12-17_pm', done: false },
+      { id: 'b19', owner: 'client', title: '【MVP】IG／Threads／LINE@ 放連結正式開賣！（上午雙人待命）', slot: '12-18_am', done: false },
 
-      // 預設放在下方待辦積木池（等雙方確認空檔再搬進週曆）
-      { id: 'b20', owner: 'client', title: '補拍缺少的春聯斗方或手作小物細節實拍照',                  slot: '', done: false },
-      { id: 'b21', owner: 'client', title: '確認 LINE@ 自動歡迎詞與 48 小時回報規則文案',             slot: '', done: false },
-      { id: 'b22', owner: 'dev',    title: '製作阿棠專屬《一頁式後台操作小抄》',                      slot: '', done: false },
-      { id: 'b23', owner: 'both',   title: '確認過年後是否加開綠界刷卡／Resend 自動出貨信',           slot: '', done: false },
+      // 預設放在下方待辦積木池（含【上線後】12/21 起規劃項目，不塞爆雙週時程）
+      { id: 'b20', owner: 'client', title: '補拍缺少的春聯斗方或手作小物細節實拍照', slot: '', done: false },
+      { id: 'b21', owner: 'client', title: '確認 LINE@ 自動歡迎詞與 48 小時回報規則文案', slot: '', done: false },
+      { id: 'b22', owner: 'dev',    title: '製作阿棠專屬《手機後台操作手冊》與專案維護文件（README / 架構說明）', slot: '', done: false },
+      { id: 'b23', owner: 'both',   title: '確認過年後是否加開綠界刷卡', slot: '', done: false },
+      { id: 'b24', owner: 'dev',    title: '【上線後】春聯季末「整批一鍵轉作品集」＋ 後台設定首頁主打商品', slot: '', done: false },
+      { id: 'b25', owner: 'dev',    title: '【上線後】商品多款式規格（如圍兜顏色、姓名吊飾客製文字欄位）', slot: '', done: false },
+      { id: 'b26', owner: 'dev',    title: '【上線後】SEO 與成效追蹤（商品獨立 OG 縮圖、sitemap、Search Console、網站分析）', slot: '', done: false },
+      { id: 'b27', owner: 'dev',    title: '【上線後】維運與資料保護（關鍵流程自動化測試、每週自動匯出備份、淡季防暫停、續約提醒）', slot: '', done: false },
     ];
 
     // 固定鎖定勿擾行程：阿孟兩週的週三 12:00–16:00、週五 12:00–16:30 英文班
@@ -467,39 +473,62 @@
     const REF_DATA = {
       accounts: [
         { id: 'r_acc1', title: 'GitHub Private Repo（阿棠已申請，加阿孟 Collaborator）', sub: '免費・免刷卡｜程式碼設 Private，.env 絕不推上 Git' },
-        { id: 'r_acc2', title: 'Supabase（阿棠 GitHub 一鍵註冊）', sub: '免費・免刷卡｜獨立資料庫＋作品圖庫＋後台登入＋強制開 RLS' },
-        { id: 'r_acc3', title: 'Vercel（阿棠 GitHub 一鍵註冊並綁定 Repo）', sub: '免費・免刷卡｜自動 HTTPS 部署與集中保管私密環境變數' },
-        { id: 'r_acc4', title: '既有收款確認：7-11 賣貨便 / 全家好賣+ / 郵寄收款', sub: '已有即可｜12 月中開賣免等綠界審核，直接 LINE@ 對單開連結' },
-        { id: 'r_acc5', title: '專屬網域（選購：Cloudflare Registrar 約 NT$330/年）', sub: '需阿棠本人刷卡｜若暫不買可先用免費 .vercel.app 準時開賣' },
+        { id: 'r_acc2', title: 'Supabase（阿棠 GitHub 一鍵註冊）', sub: '免費・免刷卡｜關閉公開註冊＋管理員白名單＋RLS 隔離' },
+        { id: 'r_acc3', title: 'Vercel（阿棠 GitHub 一鍵註冊並綁定 Repo）', sub: '免費・免刷卡｜自動 HTTPS、預覽網址與集中保管環境變數' },
+        { id: 'r_acc4', title: 'LINE Developers Messaging API 頻道（取代已停用之 LINE Notify）', sub: '輕用量免費 200 則/月｜用阿棠 LINE 建頻道並取得 User ID 接收新單通知' },
+        { id: 'r_acc5', title: 'Resend（新單推播滿額備援寄信 ＋ 未來出貨通知）', sub: '免費（每月 3,000 封）｜LINE 額度用完自動改寄信，確保不漏單' },
+        { id: 'r_acc6', title: '既有收款確認：7-11 賣貨便 / 全家好賣+ / 郵寄收款', sub: '已有即可｜12 月中開賣免等綠界審核，直接 LINE@ 對單開連結' },
+        { id: 'r_acc7', title: '專屬網域（選購：Cloudflare Registrar 約 NT$330/年）', sub: '需阿棠本人刷卡｜若暫不買可先用免費 .vercel.app 準時開賣' },
       ],
       assets: [
         { id: 'r_as1', title: '2027 春聯每款實拍圖（正方形 1:1，寬 1200px 以上原圖）', sub: '自然光平拍不裁字邊；請用雲端或 USB 拷貝，勿用 LINE 預設壓縮' },
         { id: 'r_as2', title: '手作布藝與小物實拍圖（直式 4:5，每款 1–3 張）', sub: '平安符袋、手帕夾、鏡子胸章、圍兜等正面＋細節照' },
-        { id: 'r_as3', title: '過往作品集 Archive 精選照（4–8 張正方形）', sub: '供官網 04 許願再開團藝廊展示' },
-        { id: 'r_as4', title: '完整商品清單表（品名 / 售價 / 現貨或預購 / 初始庫存）', sub: '工作室現場直接匯入正式資料庫' },
+        { id: 'r_as3', title: '過往作品集 Archive 精選照（4–8 張正方形）', sub: '供官網 /archive 許願再開團藝廊展示' },
+        { id: 'r_as4', title: '完整商品清單表（品名 / 售價 / 現貨或預購 / 初始庫存 / 保養方式 / 出貨天數）', sub: '工作室現場直接匯入正式資料庫，之後可從手機後台隨時新增' },
+        { id: 'r_as5', title: '確認阿棠是否有稅籍可開發票', sub: '若無稅籍即移除結帳統編與抬頭欄位，同步落實個資最小化' },
       ],
       security: [
-        { id: 'r_sec1', title: 'GitHub Repo 為 Private，且完全無 .env 或金鑰進歷史紀錄', sub: '檢查 .gitignore 鎖死 .env*' },
-        { id: 'r_sec2', title: '所有私密金鑰只放 Vercel 環境變數，前端無 Service Role Key', sub: '檢查 NEXT_PUBLIC_* 絕不含私密金鑰' },
-        { id: 'r_sec3', title: 'Supabase 全部資料表啟用 RLS 權限隔離', sub: '確認公開金鑰無法直接讀取訂單或顧客個資' },
-        { id: 'r_sec4', title: '後台 /admin 採 Supabase Auth 登入 ＋ 後端 API 驗證管理員身分', sub: '不可僅靠前端隱藏入口' },
-        { id: 'r_sec5', title: '免登入查單採「單號＋手機雙重核對」＋ 個資遮罩 ＋ 限流', sub: '超商取貨不收集地址；開賣前清除測試假單與 log 個資' },
+        { id: 'r_sec1', title: 'GitHub Repo 為 Private，且完全無 .env 或金鑰進歷史紀錄', sub: '檢查 .gitignore 鎖死 .env*；LINE Channel Token 只放 Vercel 環境變數' },
+        { id: 'r_sec2', title: '所有私密金鑰只放 Vercel 環境變數，前端無 Service Role Key', sub: '檢查 NEXT_PUBLIC_* 絕不含私密金鑰與 LINE Token' },
+        { id: 'r_sec3', title: 'Supabase 關閉公開註冊 ＋ 設定管理員白名單 ＋ 全表啟用 RLS', sub: '防止陌生人註冊帳號後直接進後台改商品、看訂單' },
+        { id: 'r_sec4', title: '手機拍照上傳前自動壓縮 WebP 並移除 EXIF GPS 定位資訊', sub: '避免照片夾帶工作室或住家座標；Storage 設公開只讀、僅管理員可寫' },
+        { id: 'r_sec5', title: '下單防假單（防機器人驗證 / 單筆數量上限 / 限流 / 48h 自動釋放）', sub: '防止惡意假單佔光庫存或灌爆資料庫' },
+        { id: 'r_sec6', title: '免登入查單採「單號＋手機雙重核對」＋ 個資遮罩 ＋ 保存期限', sub: 'LINE 推播不帶手機與地址、log 禁印個資、無稅籍則不收統編' },
       ],
       uat: [
-        { id: 'r_uat1', title: '手機版（IG / LINE 內建瀏覽器）兩欄商品、常駐選單與提籃操作順暢', sub: '實測 iPhone 與 Android' },
-        { id: 'r_uat2', title: '7-11／全家免填地址；郵寄必選付款（LINE Pay／街口／ATM）＋台灣下拉地址', sub: '確認郵遞區號自動帶入' },
-        { id: 'r_uat3', title: '下單完成複製明細並直連官方 LINE@ (@148fljsu) 加入／對話頁', sub: '確認跨手機與電腦不跳 LINE 首頁' },
-        { id: 'r_uat4', title: '後台實測：併單省運費、現貨預購拆單、列印 A5 貨單、庫存即時連動前台', sub: '填寫寄件編號後確認客人查單立刻同步' },
+        { id: 'r_uat1', title: '多頁路由與單品分享測試（/shop、/product/[id]、/archive、/guide、/track）', sub: '確認貼到 IG / Threads / LINE 能直接開單一商品下單' },
+        { id: 'r_uat2', title: '手機後台實測：拍照上傳壓縮 WebP＋去定位、快速調庫存、暫停接單開關', sub: '實測 iPhone / Android 單手操作順暢度' },
+        { id: 'r_uat3', title: '7-11／全家免填地址；郵寄必選付款（LINE Pay／街口／ATM）＋台灣下拉地址', sub: '確認郵遞區號自動帶入與發票欄位符合稅籍確認結果' },
+        { id: 'r_uat4', title: '下單完成自動推播新單通知至阿棠 LINE（含額度滿改 Resend 寄信測試）', sub: '確認不漏單且推播訊息不含過多個資' },
+        { id: 'r_uat5', title: '後台實測：併單省運費、現貨預購拆單、列印 A5 貨單、填單號同步查單進度', sub: '確認填寫寄件編號後客人查單立刻同步' },
       ],
     };
 
-    // ===== 狀態載入（支援 URL hash 分享直接同步給對方！） =====
+    // ===== 狀態載入與無痛升級（絕不覆蓋雙方已鎖定的沒空時段與完成勾選） =====
     function defaultState() {
       return {
+        revision: BOARD_REVISION,
         blocks: JSON.parse(JSON.stringify(DEFAULT_BLOCKS)),
         locks: JSON.parse(JSON.stringify(DEFAULT_LOCKS)),
         checks: {},
       };
+    }
+
+    function mergeBoardRevision(st) {
+      if (!st || !Array.isArray(st.blocks)) return { state: defaultState(), migrated: false };
+      if ((st.revision || 1) >= BOARD_REVISION) return { state: st, migrated: false };
+      const byId = new Map(st.blocks.map(b => [b.id, b]));
+      DEFAULT_BLOCKS.forEach(def => {
+        const cur = byId.get(def.id);
+        if (!cur) {
+          st.blocks.push(JSON.parse(JSON.stringify(def)));
+        } else if (!cur.done) {
+          cur.title = def.title;
+        }
+      });
+      // 保留既有的 locks（含阿棠與阿孟的所有沒空時段）與 checks 完全不動
+      st.revision = BOARD_REVISION;
+      return { state: st, migrated: true };
     }
 
     function loadInitialState() {
@@ -509,10 +538,11 @@
           const raw = decodeURIComponent(atob(window.location.hash.slice(3)));
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.blocks) && parsed.locks) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            const { state } = mergeBoardRevision(parsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             history.replaceState(null, '', window.location.pathname + window.location.search);
             setTimeout(() => showToast('已載入對方分享的最新排程與勿擾時段！'), 350);
-            return parsed;
+            return state;
           }
         } catch {}
       }
@@ -524,7 +554,7 @@
               if (lk && lk.who === '我方沒空') lk.who = '阿孟沒空';
             });
           }
-          return saved;
+          return mergeBoardRevision(saved).state;
         }
       } catch {}
       return defaultState();
@@ -699,15 +729,19 @@
             if (manual) showToast('雲端已連線，目前為初始排程');
           } else if (data.state && Array.isArray(data.state.blocks)) {
             const incomingTime = formatSyncTime(data.updatedAt);
-            const changed = JSON.stringify(data.state) !== JSON.stringify(app);
+            const { state: mergedState, migrated } = mergeBoardRevision(data.state);
+            const changed = JSON.stringify(mergedState) !== JSON.stringify(app);
             if (changed) {
-              app = data.state;
+              app = mergedState;
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); } catch {}
               renderAll();
             }
             lastSyncedAt = incomingTime;
             pendingCloudPush = false;
             setSyncUI('ok', `已自動同步雲端（${lastSyncedAt}）`);
+            if (migrated && getSavedPin()) {
+              pushCloudState(false);
+            }
             if (manual) showToast('已更新為雲端最新排程！');
           }
         } else if (!silent) {
