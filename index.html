@@ -426,7 +426,7 @@
       both:   { label: '雙方', bg: 'bg-[#F4EFE4]', border: 'border-[#C4B299]', dot: '#9F8260', badge: 'bg-[#E5DEC9] text-[#2F261F]' },
     };
 
-    const BOARD_REVISION = 2;
+    const BOARD_REVISION = 3;
 
     // 預設積木資料（依完整度檢驗報告更新：含多頁架構、手機商品後台、LINE 新單通知、防假單、法規頁與上線後擴充）
     const DEFAULT_BLOCKS = [
@@ -441,7 +441,7 @@
       { id: 'b09', owner: 'client', title: '【MVP】手機檢視預覽網站（校對照片、價格、文案與獨立商品分享連結）', slot: '12-11_am', done: false },
 
       { id: 'b10', owner: 'dev',    title: '【MVP】建獨立 /admin 登入 ＋ 手機商品後台（拍照壓縮 WebP、去 GPS 定位、庫存與暫停開關）', slot: '12-14_am', done: false },
-      { id: 'b11', owner: 'dev',    title: '【MVP】後台訂單 SOP（併單、拆單、結單）＋ 新單 LINE Messaging API 推播（滿額改寄信）', slot: '12-14_pm', done: false },
+      { id: 'b11', owner: 'dev',    title: '【MVP】後台訂單 SOP（併單、拆單、結單、一鍵複製階段 LINE 回覆模板）＋ 新單 LINE 推播（滿額改寄信）', slot: '12-14_pm', done: false },
       { id: 'b12', owner: 'dev',    title: '【MVP】後台列印 A5 貨單 ＋ 庫存系統（含快速 −/＋、複製商品）即時同步前台', slot: '12-15_am', done: false },
       { id: 'b13', owner: 'dev',    title: '【MVP】補齊 /guide 隱私權政策（含個資保存期限）、購物須知、客製品退換貨例外 ＋ 校稿微調', slot: '12-15_pm', done: false },
       { id: 'b14', owner: 'both',   title: '【MVP】實機跑完 7-11／全家／郵寄、併單、拆單、印貨單、手機上架與 LINE 新單通知', slot: '12-16_am', done: false },
@@ -460,6 +460,7 @@
       { id: 'b25', owner: 'dev',    title: '【上線後】商品多款式規格（如圍兜顏色、姓名吊飾客製文字欄位）', slot: '', done: false },
       { id: 'b26', owner: 'dev',    title: '【上線後】SEO 與成效追蹤（商品獨立 OG 縮圖、sitemap、Search Console、網站分析）', slot: '', done: false },
       { id: 'b27', owner: 'dev',    title: '【上線後】維運與資料保護（關鍵流程自動化測試、每週自動匯出備份、淡季防暫停、續約提醒）', slot: '', done: false },
+      { id: 'b28', owner: 'dev',    title: '【上線後】LINE 訂單管理小精靈 Webhook（雙重核對綁定、自動回覆模板、客製單轉交阿棠暫停機器人）', slot: '', done: false },
     ];
 
     // 固定鎖定勿擾行程：阿孟兩週的週三 12:00–16:00、週五 12:00–16:30 英文班
@@ -494,6 +495,7 @@
         { id: 'r_sec4', title: '手機拍照上傳前自動壓縮 WebP 並移除 EXIF GPS 定位資訊', sub: '避免照片夾帶工作室或住家座標；Storage 設公開只讀、僅管理員可寫' },
         { id: 'r_sec5', title: '下單防假單（防機器人驗證 / 單筆數量上限 / 限流 / 48h 自動釋放）', sub: '防止惡意假單佔光庫存或灌爆資料庫' },
         { id: 'r_sec6', title: '免登入查單採「單號＋手機雙重核對」＋ 個資遮罩 ＋ 保存期限', sub: 'LINE 推播不帶手機與地址、log 禁印個資、無稅籍則不收統編' },
+        { id: 'r_sec7', title: 'LINE 小精靈 Webhook 驗證 X-Line-Signature 簽章 ＋ 人工接手暫停機器人', sub: '綁定訂單需單號＋手機雙重核對，防止猜單號偷看他人購買內容' },
       ],
       uat: [
         { id: 'r_uat1', title: '多頁路由與單品分享測試（/shop、/product/[id]、/archive、/guide、/track）', sub: '確認貼到 IG / Threads / LINE 能直接開單一商品下單' },
